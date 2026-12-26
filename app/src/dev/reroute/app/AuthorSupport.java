@@ -44,6 +44,15 @@ final class AuthorSupport {
         }
     }
 
+    static void openTelegramChannel(Activity activity) {
+        if (activity == null || activity.isFinishing() || activity.isDestroyed()) return;
+        String tgUrl = AuthorSupportLink.verifiedTelegramChannel(
+                activity.getString(R.string.community_telegram_url));
+        if (!tgUrl.isEmpty()) {
+            openCommunityUrl(activity, tgUrl);
+        }
+    }
+
     /** Subtle circular glass heart icon for the top header bar next to the status pill. */
     static View createHeaderHeartButton(final Activity activity, float dp, boolean modern) {
         if (!available(activity)) return null;

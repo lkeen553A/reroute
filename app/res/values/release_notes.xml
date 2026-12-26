@@ -2,8 +2,8 @@
 <resources>
     <integer name="current_release_items">3</integer>
     <string-array name="release_notes">
-        <item>Hardware button and gesture remapping. Hold the power button for Google Gemini, ChatGPT, or Perplexity, or double-press for Circle to Search without root.</item>
-        <item>OriginOS and ColorOS system toolkit. Unlock background push notifications, live numeric icon badges, safe debloater, Private DNS, and charging diagnostics.</item>
-        <item>Zero telemetry and GitHub Releases updates. Everything stays on your device, with optional update checks directly from GitHub Releases.</item>
+        <item>Questions, tips &amp; release updates on Telegram. Join @reroute_app for the fastest update announcements, ROM compatibility tips, or if you ever need a hand with setup.</item>
+        <item>Official F-Droid Repo &amp; 1-Tap Obtainium. Subscribe to automatic signed updates anytime from the new links at the bottom of the System tab.</item>
+        <item>100% free, independent open-source project. Reroute is still young and has no paywalls, ads, or telemetry — if it helps you out and you would like to support ongoing work, optional voluntary donations via DonationAlerts (heart icon in the header or System tab) are always warmly appreciated.</item>
     </string-array>
 </resources>

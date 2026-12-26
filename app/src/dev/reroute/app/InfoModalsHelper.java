@@ -406,7 +406,7 @@ public final class InfoModalsHelper {
         card.setBackground(new EliteUiComponents.MachinedGlassDrawable(
                 dp, 24f,
                 EliteUiComponents.COL_SOLID_SURFACE_TOP, EliteUiComponents.COL_SOLID_SURFACE_BOT,
-                0x488AB4F8, 0x22FFFFFF, 0x18FFFFFF
+                0x4834D399, 0x22FFFFFF, 0x18FFFFFF
         ));
         EliteUiComponents.TiltLightController.registerView(card);
 
@@ -419,14 +419,69 @@ public final class InfoModalsHelper {
 
         // Show the same current release as the OTA prompt.
         String[] notes = activity.getResources().getStringArray(R.array.release_notes);
-        int[] icons = {EliteUiComponents.ICON_DOUBLE_PRESS, EliteUiComponents.ICON_BELL_BOOST, EliteUiComponents.ICON_CLOUD_DIAG, EliteUiComponents.ICON_HEART};
-        int[][] palettes = {EliteUiComponents.PAL_AMBER, EliteUiComponents.PAL_SAPPHIRE, EliteUiComponents.PAL_EMERALD, EliteUiComponents.PAL_ROSE};
+        int[] icons = {EliteUiComponents.ICON_PROMPT_SPARK, EliteUiComponents.ICON_DOWNLOAD_UPDATE, EliteUiComponents.ICON_HEART, EliteUiComponents.ICON_DOUBLE_PRESS};
+        int[][] palettes = {EliteUiComponents.PAL_EMERALD, EliteUiComponents.PAL_SAPPHIRE, EliteUiComponents.PAL_ROSE, EliteUiComponents.PAL_AMBER};
         int current = Math.min(notes.length, activity.getResources().getInteger(R.integer.current_release_items));
         for (int i = 0; i < current; i++) {
             card.addView(noteRow(activity, dp, notes[i], icons[i % icons.length], palettes[i % palettes.length]));
         }
+
+        LinearLayout communityRow = new LinearLayout(activity);
+        communityRow.setOrientation(LinearLayout.HORIZONTAL);
+        communityRow.setGravity(Gravity.CENTER_VERTICAL);
+        LinearLayout.LayoutParams crLp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        crLp.topMargin = dpInt(dp, 10);
+        crLp.bottomMargin = dpInt(dp, 4);
+        communityRow.setLayoutParams(crLp);
+
+        TextView btnTg = new TextView(activity);
+        btnTg.setText("Telegram @reroute_app  ↗");
+        btnTg.setGravity(Gravity.CENTER);
+        btnTg.setSingleLine(true);
+        btnTg.setTextSize(12.5f);
+        btnTg.setTypeface(AppTypography.semiBold(activity));
+        btnTg.setTextColor(0xFFA7F3D0);
+        btnTg.setPadding(dpInt(dp, 10), dpInt(dp, 11), dpInt(dp, 10), dpInt(dp, 11));
+        GradientDrawable tgBg = new GradientDrawable();
+        tgBg.setCornerRadius(dpInt(dp, 14));
+        tgBg.setColor(0xFF142B24);
+        tgBg.setStroke(Math.max(1, dpInt(dp, 1)), 0xFF285C4B);
+        btnTg.setBackground(tgBg);
+        btnTg.setClickable(true);
+        EliteUiComponents.attachPressPhysics(btnTg, 0.96f);
+        btnTg.setOnClickListener(v -> {
+            HapticEngine.playClick(activity, v);
+            AuthorSupport.openTelegramChannel(activity);
+        });
+        communityRow.addView(btnTg, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1.15f));
+
+        TextView btnSupport = new TextView(activity);
+        btnSupport.setText("Support (optional)");
+        btnSupport.setGravity(Gravity.CENTER);
+        btnSupport.setSingleLine(true);
+        btnSupport.setTextSize(12.5f);
+        btnSupport.setTypeface(AppTypography.medium(activity));
+        btnSupport.setTextColor(EliteUiComponents.COL_PLATINUM);
+        btnSupport.setPadding(dpInt(dp, 10), dpInt(dp, 11), dpInt(dp, 10), dpInt(dp, 11));
+        GradientDrawable supBg = new GradientDrawable();
+        supBg.setCornerRadius(dpInt(dp, 14));
+        supBg.setColor(0xFF161D23);
+        supBg.setStroke(Math.max(1, dpInt(dp, 1)), 0x2AFFFFFF);
+        btnSupport.setBackground(supBg);
+        btnSupport.setClickable(true);
+        EliteUiComponents.attachPressPhysics(btnSupport, 0.96f);
+        btnSupport.setOnClickListener(v -> {
+            HapticEngine.playClick(activity, v);
+            AuthorSupport.showDialog(activity);
+        });
+        LinearLayout.LayoutParams supLp = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 0.95f);
+        supLp.leftMargin = dpInt(dp, 8);
+        communityRow.addView(btnSupport, supLp);
+        card.addView(communityRow);
+
         TextView help = new TextView(activity);
-        help.setText(L10n.tr("How to set up the new features →"));
+        help.setText(L10n.tr("How to set up features →"));
         help.setTextColor(EliteUiComponents.COL_PLATINUM);
         help.setTextSize(14f);
         help.setTypeface(AppTypography.medium(activity));

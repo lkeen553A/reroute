@@ -248,8 +248,10 @@ final class StudioNewsSheet {
         summary.setPadding(px(12), px(13), px(13), px(13));
         boolean badges = story.action == StudioNews.Action.badges;
         boolean gestures = story.action == StudioNews.Action.gestures;
-        int accent = badges ? 0xfffbbf24 : gestures ? 0xff5eead4 : ACCENT;
+        boolean support = story.action == StudioNews.Action.support;
+        int accent = badges ? 0xfffbbf24 : gestures ? 0xff5eead4 : support ? 0xfff472b6 : ACCENT;
         int icon = badges ? ICON_BELL_BOOST : gestures ? ICON_DOUBLE_PRESS
+                : support ? ICON_HEART
                 : story.action == StudioNews.Action.guide ? ICON_BOOK_GUIDE : ICON_PROMPT_SPARK;
         FrameLayout square = new FrameLayout(host);
         square.setBackground(shape((accent & 0x00ffffff) | 0x1f000000, 0, 12));
@@ -305,6 +307,8 @@ final class StudioNewsSheet {
             case gestures: return "Open gestures  →";
             case badges: return "Customize badges  →";
             case guide: return "Open the guide  →";
+            case telegram: return "Join @reroute_app on Telegram  ↗";
+            case support: return "Optional support (DonationAlerts)  ↗";
             default: return "";
         }
     }

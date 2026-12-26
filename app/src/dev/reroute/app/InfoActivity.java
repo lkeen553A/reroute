@@ -7608,6 +7608,12 @@ public class InfoActivity extends Activity {
             case guide:
                 startActivityForResult(new Intent(this, FullGuideActivity.class), FullGuideActivity.REQUEST_GUIDE);
                 break;
+            case telegram:
+                AuthorSupport.openTelegramChannel(this);
+                break;
+            case support:
+                AuthorSupport.showDialog(this);
+                break;
             case none: break;
         }
     }

@@ -16,9 +16,9 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-/** Bundled local release notes & tips feed. No URLs or remote intents. */
+/** Bundled local release notes & tips feed. Strictly allowlisted in-app actions only. */
 final class StudioNews {
-    enum Action { accessibility, badges, gestures, guide, none }
+    enum Action { accessibility, badges, gestures, guide, telegram, support, none }
 
     static final class Story {
         final LocalDate date;

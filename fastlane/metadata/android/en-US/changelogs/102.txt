@@ -1,0 +1,4 @@
+Reroute v1.0.2:
+- Added clickable @reroute_app Telegram channel & optional voluntary support links inside Release Notes and the post-update What's New dialog
+- Polished post-update What's New dialog styling in Obsidian Graphite & Signal Emerald
+- 100% free, MIT open source, zero telemetry — all features stay free for everyone

@@ -1,12 +1,20 @@
 {
-  "revision": 2026122602,
+  "revision": 2026122701,
   "items": [
     {
-      "date": "2026-12-26",
-      "action": "none",
+      "date": "2026-12-27",
+      "action": "telegram",
       "en": [
-        "Reroute v1.0.1: Official F-Droid Repo & Telegram",
-        "Added quick links at the bottom of the System tab for our English Telegram updates channel (@reroute_app) and our official F-Droid repository (compatible with F-Droid, Droid-ify, Neo Store, and Obtainium)."
+        "Questions, feedback & updates on @reroute_app",
+        "Have a question, ran into a quirk on your OriginOS or ColorOS build, or want to see new releases right away? Feel free to join our English Telegram channel (@reroute_app) — it's the easiest place to stay in the loop and share device feedback."
+      ]
+    },
+    {
+      "date": "2026-12-27",
+      "action": "support",
+      "en": [
+        "Independent, 100% free — optional support",
+        "Reroute is an early-stage independent open-source (MIT) project with zero telemetry, no ads, and no paywalls — every feature stays free for everyone. If it makes your phone nicer to use and you'd like to help keep development moving forward, optional voluntary support via DonationAlerts is always warmly appreciated (also available via the heart icon in the header or System → Support development)."
       ]
     },
     {
@@ -39,14 +47,6 @@
       "en": [
         "Icon badges and cloned apps",
         "On supported OriginOS home screens, unread counters glide smoothly with your app icons. For cloned apps, long-press the app name inside Icon badges to set its exact launcher label."
-      ]
-    },
-    {
-      "date": "2026-12-26",
-      "action": "none",
-      "en": [
-        "Free, zero telemetry, GitHub Releases",
-        "Reroute is completely free and collects zero telemetry. Updates come straight from GitHub Releases. If you want to support development, tap the heart icon in the header."
       ]
     }
   ]
