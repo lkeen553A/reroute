@@ -1,3 +1,5 @@
+![Reroute Banner](fastlane/metadata/android/en-US/images/featureGraphic.png)
+
 # Reroute
 
 **No-root hardware button remapper, AI assistant bridge, push notification unlocker, and utility suite for Chinese-ROM Android phones (OriginOS & ColorOS).**
