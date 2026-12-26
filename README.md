@@ -14,7 +14,11 @@
 
 ---
 
-## Screenshots (Vivo X300 Ultra · CN OriginOS 7 / Android 17)
+## Live Walkthrough & Screenshots (Vivo X300 Ultra · CN OriginOS 7 / Android 17)
+
+<p align="center">
+  <img src="docs/media/reroute_demo.gif" alt="Reroute live UI walkthrough on Vivo X300 Ultra (OriginOS 7)" width="280" />
+</p>
 
 | Home & Hardware Gestures | OriginOS Detection & Privacy |
 | :---: | :---: |
