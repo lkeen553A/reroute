@@ -37,4 +37,4 @@ releases/mapping_*.txt
 # Local launch kits & raw social posting media (keep private, do not publish to GitHub)
 REDDIT_POST.md
 XDA_POST.md
-media/
+/media/
