@@ -1,6 +1,14 @@
 {
-  "revision": 2026122601,
+  "revision": 2026122602,
   "items": [
+    {
+      "date": "2026-12-26",
+      "action": "none",
+      "en": [
+        "Reroute v1.0.1: Official F-Droid Repo & Telegram",
+        "Added quick links at the bottom of the System tab for our English Telegram updates channel (@reroute_app) and our official F-Droid repository (compatible with F-Droid, Droid-ify, Neo Store, and Obtainium)."
+      ]
+    },
     {
       "date": "2026-12-26",
       "action": "guide",

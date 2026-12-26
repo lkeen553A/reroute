@@ -8,4 +8,10 @@
     <string name="author_support_terms">Support is 100% voluntary and does not unlock or affect any features.</string>
     <string name="author_support_donationalerts_methods">Support development (DonationAlerts)</string>
     <string name="author_support_browser_missing">A web browser is required to open the support page. Install or enable a browser and try again.</string>
+    <string name="community_telegram_url" translatable="false">https://t.me/reroute_app</string>
+    <string name="community_telegram_title">Telegram · @reroute_app</string>
+    <string name="community_telegram_summary">Release announcements &amp; updates channel</string>
+    <string name="community_fdroid_url" translatable="false">https://lkeen553a.github.io/reroute/</string>
+    <string name="community_fdroid_title">F-Droid Repo &amp; Obtainium</string>
+    <string name="community_fdroid_summary">Automatic signed updates · MIT open source</string>
 </resources>

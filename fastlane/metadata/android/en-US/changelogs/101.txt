@@ -1,0 +1,4 @@
+Reroute v1.0.1:
+- Added quick Community & Updates links at the bottom of the System tab (Telegram @reroute_app release channel & Official F-Droid Repo / Obtainium hub)
+- Updated in-app Release Notes and URL validation tests
+- Published signed Lite (687 KB universal) and Full (13.4 MB arm64) builds to GitHub Releases & Official F-Droid Repo

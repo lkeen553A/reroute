@@ -44,6 +44,7 @@ GITHUB_URL = "https://github.com/lkeen553A/reroute"
 RELEASES_URL = "https://github.com/lkeen553A/reroute/releases"
 ISSUES_URL = "https://github.com/lkeen553A/reroute/issues"
 DONATE_URL = "https://www.donationalerts.com/r/reroute_app"
+TELEGRAM_URL = "https://t.me/reroute_app"
 VT_LITE_URL = "https://www.virustotal.com/gui/file/2fb20abe88624f9692d366e401e770f8aa2d8443099465574f073ba68c4c9b7f/detection"
 VT_FULL_URL = "https://www.virustotal.com/gui/file/2b6c5869bff5377509b5df8ae2ac4759a6966466ef278b2a3521c1f981958577"
 
@@ -414,6 +415,7 @@ def render_landing_html(fp_upper: str, fp_colon: str, apks: list[dict]) -> str:
           <a class="btn btn-primary" href="{fdroid_deep}">Add to F-Droid / Droid-ify / Neo Store</a>
           <a class="btn btn-ghost" href="{obt_url}" target="_blank" rel="noopener">Add to Obtainium</a>
           <a class="btn btn-ghost" href="{GITHUB_URL}" target="_blank" rel="noopener">GitHub Source</a>
+          <a class="btn btn-ghost" href="{TELEGRAM_URL}" target="_blank" rel="noopener">Telegram @reroute_app</a>
         </div>
 
         <div class="field-label">Repository URL</div>
@@ -454,7 +456,7 @@ def render_landing_html(fp_upper: str, fp_colon: str, apks: list[dict]) -> str:
 
     <footer>
       APK Signing Certificate SHA-256: <code>b4:4f:8a:84:20:85:24:f4:b9:72:e7:b3:89:bb:fe:a0:f1:d6:6b:5e:e0:a1:c5:fd:2c:51:ee:84:c6:f2:24:7f</code><br />
-      <a href="{GITHUB_URL}">GitHub</a> · <a href="{RELEASES_URL}">Releases</a> · <a href="{ISSUES_URL}">Issues</a> · <a href="{DONATE_URL}">Optional Support</a>
+      <a href="{GITHUB_URL}">GitHub</a> · <a href="{RELEASES_URL}">Releases</a> · <a href="{TELEGRAM_URL}">Telegram @reroute_app</a> · <a href="{ISSUES_URL}">Issues</a> · <a href="{DONATE_URL}">Optional Support</a>
     </footer>
   </div>
   <script>
@@ -500,6 +502,9 @@ def main() -> None:
         raise FileNotFoundError(f"No release APKs found in {releases_dir}")
 
     apks = [inspect_apk(aapt2, jdk_bin, p) for p in apk_paths]
+    # Keep only the latest versionCode APKs cleanly (Full + Lite of latest release)
+    latest_vc = max(a["versionCode"] for a in apks)
+    apks = [a for a in apks if a["versionCode"] == latest_vc]
     for a in apks:
         shutil.copy2(a["path"], repo_dir / a["file_name"])
 

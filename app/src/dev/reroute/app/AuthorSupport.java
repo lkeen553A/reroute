@@ -34,6 +34,16 @@ final class AuthorSupport {
         }
     }
 
+    private static void openCommunityUrl(Activity activity, String url) {
+        Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+        intent.addCategory(Intent.CATEGORY_BROWSABLE);
+        try {
+            activity.startActivity(intent);
+        } catch (ActivityNotFoundException | SecurityException e) {
+            openVerifiedUrl(activity, url);
+        }
+    }
+
     /** Subtle circular glass heart icon for the top header bar next to the status pill. */
     static View createHeaderHeartButton(final Activity activity, float dp, boolean modern) {
         if (!available(activity)) return null;
@@ -274,6 +284,88 @@ final class AuthorSupport {
         card.addView(header);
         card.addView(content);
         return card;
+    }
+
+    /** Always-visible bottom community links card (Telegram @reroute_app + Official F-Droid Repo). */
+    static View createCommunityFooter(final Activity activity, float dp, boolean modern) {
+        if (activity == null || activity.isFinishing() || activity.isDestroyed()) return null;
+        Resources res = activity.getResources();
+        String tgUrl = AuthorSupportLink.verifiedTelegramChannel(res.getString(R.string.community_telegram_url));
+        String fdroidUrl = AuthorSupportLink.verifiedProjectPage(res.getString(R.string.community_fdroid_url));
+        if (tgUrl.isEmpty() && fdroidUrl.isEmpty()) return null;
+
+        LinearLayout card = new LinearLayout(activity);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setPadding(px(dp, 14), px(dp, 6), px(dp, 14), px(dp, 14));
+        if (modern) {
+            EliteUiComponents.MachinedGlassDrawable.attachSpatial(card, dp, 22f, false);
+        } else {
+            EliteUiComponents.MachinedGlassDrawable.attachSpatial(card, dp, EliteUiComponents.COL_CARD_RADIUS_DP, false);
+        }
+        LinearLayout.LayoutParams cardLp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        cardLp.setMargins(0, px(dp, 2), 0, px(dp, 10));
+        card.setLayoutParams(cardLp);
+
+        if (!tgUrl.isEmpty()) {
+            addCommunityRow(activity, card, dp,
+                    res.getString(R.string.community_telegram_title),
+                    res.getString(R.string.community_telegram_summary),
+                    tgUrl, true);
+        }
+        if (!fdroidUrl.isEmpty()) {
+            addCommunityRow(activity, card, dp,
+                    res.getString(R.string.community_fdroid_title),
+                    res.getString(R.string.community_fdroid_summary),
+                    fdroidUrl, false);
+        }
+        return card;
+    }
+
+    private static void addCommunityRow(Activity activity, LinearLayout host, float dp,
+                                        String name, String description, String url, boolean accent) {
+        LinearLayout row = new LinearLayout(activity);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setPadding(px(dp, 14), px(dp, 12), px(dp, 14), px(dp, 12));
+        GradientDrawable bg = new GradientDrawable();
+        bg.setColor(accent ? 0xFF152420 : 0xFF12181D);
+        bg.setStroke(Math.max(1, Math.round(dp * .75f)), accent ? 0xFF285E4C : 0x26FFFFFF);
+        bg.setCornerRadius(px(dp, 16));
+        row.setBackground(bg);
+
+        LinearLayout labels = new LinearLayout(activity);
+        labels.setOrientation(LinearLayout.VERTICAL);
+        TextView title = new TextView(activity);
+        AppTypography.applyButtonLabel(title, 14.5f);
+        title.setTextColor(0xFFF3F6F8);
+        title.setText(name);
+        labels.addView(title);
+
+        TextView subtitle = new TextView(activity);
+        AppTypography.applyCaption(subtitle);
+        subtitle.setTextColor(accent ? 0xFFA7F3D0 : EliteUiComponents.COL_SECONDARY);
+        subtitle.setText(description);
+        subtitle.setPadding(0, px(dp, 2), 0, 0);
+        labels.addView(subtitle);
+        row.addView(labels, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
+
+        TextView arrow = new TextView(activity);
+        arrow.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        arrow.setText("↗");
+        arrow.setTextColor(accent ? 0xFF6EE7B7 : EliteUiComponents.COL_SECONDARY);
+        arrow.setTextSize(19f);
+        row.addView(arrow);
+
+        row.setFocusable(true);
+        EliteUiComponents.attachPressPhysics(row, 0.97f);
+        row.setOnClickListener(v -> {
+            HapticEngine.playClick(activity, v);
+            openCommunityUrl(activity, url);
+        });
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        lp.topMargin = px(dp, 8);
+        host.addView(row, lp);
     }
 
     private static int px(float dp, int value) {

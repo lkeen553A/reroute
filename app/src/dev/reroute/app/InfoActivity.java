@@ -3750,6 +3750,9 @@ public class InfoActivity extends Activity {
         View authorSupport = AuthorSupport.createCard(this, dp, false);
         if (authorSupport != null) page.addView(authorSupport);
 
+        View communityFooter = AuthorSupport.createCommunityFooter(this, dp, false);
+        if (communityFooter != null) page.addView(communityFooter);
+
         // Clean borderless colophon on canvas
         LinearLayout colophon = new LinearLayout(this);
         colophon.setOrientation(LinearLayout.VERTICAL);
@@ -4112,6 +4115,9 @@ public class InfoActivity extends Activity {
 
         View authorSupport = AuthorSupport.createCard(this, dp, true);
         if (authorSupport != null) page.addView(authorSupport);
+
+        View communityFooter = AuthorSupport.createCommunityFooter(this, dp, true);
+        if (communityFooter != null) page.addView(communityFooter);
 
         LinearLayout colophon = new LinearLayout(this);
         colophon.setOrientation(LinearLayout.VERTICAL);
