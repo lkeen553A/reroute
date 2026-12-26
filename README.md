@@ -7,9 +7,10 @@
 [![Release](https://img.shields.io/github/v/release/lkeen553A/reroute?style=flat-square&color=10B981)](https://github.com/lkeen553A/reroute/releases/latest)
 [![License: MIT](https://img.shields.io/badge/License-MIT-34D399?style=flat-square)](LICENSE)
 [![Zero Telemetry](https://img.shields.io/badge/Telemetry-Zero-0D9488?style=flat-square)](#privacy--zero-telemetry)
-[![VirusTotal](https://img.shields.io/badge/VirusTotal-67%2F68%20Clean-10B981?style=flat-square)](https://www.virustotal.com/gui/file/2b6c5869bff5377509b5df8ae2ac4759a6966466ef278b2a3521c1f981958577)
+[![VirusTotal Lite](https://img.shields.io/badge/VirusTotal%20Lite-0%2F65%20Clean-10B981?style=flat-square)](https://www.virustotal.com/gui/file/2fb20abe88624f9692d366e401e770f8aa2d8443099465574f073ba68c4c9b7f/detection)
+[![VirusTotal Full](https://img.shields.io/badge/VirusTotal%20Full-67%2F68%20Clean-10B981?style=flat-square)](https://www.virustotal.com/gui/file/2b6c5869bff5377509b5df8ae2ac4759a6966466ef278b2a3521c1f981958577)
 
-> **Download:** Grab the latest signed APK from [GitHub Releases](https://github.com/lkeen553A/reroute/releases/latest), track automatic updates via **[Obtainium](https://github.com/ImranR98/Obtainium)** (`https://github.com/lkeen553A/reroute`), or inspect and build the full source yourself.
+> **Download:** Grab the signed **Lite APK (`687 KB`, universal, 0/65 VirusTotal clean)** or **Full APK (`13.4 MB`, arm64 with offline ONNX AI Studio & Wake Word)** from [GitHub Releases](https://github.com/lkeen553A/reroute/releases/latest), track automatic updates via **[Obtainium](https://github.com/ImranR98/Obtainium)** (`https://github.com/lkeen553A/reroute`), or inspect and build the full source yourself.
 
 ---
 
@@ -101,6 +102,17 @@ Chinese OriginOS builds aggressively suspend background services and Accessibili
 3. **High Background Power Usage:** Open **App Info → Battery → Background power usage** and select **High background power usage** (unrestricted) for **Reroute** and **Google**.
 4. **Lock in Recents:** Open Recent Apps, swipe down (or tap the card menu) on **Reroute**, and tap **Lock** so "Clear all" does not kill the service.
 5. **Lock-Screen Pop-ups (for power-button assistant on lock screen):** In App Info for **Reroute** and **Google**, enable **Display pop-up windows while running in the background** and **Show on lock screen**.
+
+---
+
+## Builds: Lite vs Full
+
+Both APKs share the same `dev.reroute.app` package ID and RSA-4096 signing certificate (`b4:4f:8a:84:20:85:24:f4:b9:72:e7:b3:89:bb:fe:a0:f1:d6:6b:5e:e0:a1:c5:fd:2c:51:ee:84:c6:f2:24:7f`), so you can switch between them anytime without losing settings:
+
+| Build | Size | ABI | What's Included | VirusTotal |
+| --- | --- | --- | --- | --- |
+| **Reroute Lite** | **687 KB** | Universal | Power/gesture remapping, Circle to Search, Push & Background Unlocker, Live Icon Badges, Private DNS, A-GPS, Safe Debloater, Charging Monitor, Glossary, Reroute Installer, Style Studio (no ONNX native libs) | [0/65 Clean](https://www.virustotal.com/gui/file/2fb20abe88624f9692d366e401e770f8aa2d8443099465574f073ba68c4c9b7f/detection) |
+| **Reroute Full** | **13.4 MB** | `arm64-v8a` | Everything in Lite **+** embedded ONNX Runtime for Offline Custom Wake Word (`Silero VAD` + `openWakeWord`) and Offline AI Photo Studio (`LaMa` eraser, `SlimSAM`, `YOLOX`, 3× upscaler) | [67/68 Clean](https://www.virustotal.com/gui/file/2b6c5869bff5377509b5df8ae2ac4759a6966466ef278b2a3521c1f981958577) |
 
 ---
 
