@@ -1,0 +1,10 @@
+Reroute is a free, open-source (MIT), no-root Android utility with zero telemetry built for Chinese-ROM Vivo/iQOO (OriginOS 4-7) and OPPO/OnePlus/Realme (ColorOS) devices.
+
+Key Features:
+- 0.5s Power Hold -> Google Gemini, Gemini Live, ChatGPT Voice, Perplexity, Claude, or any app (cleanly intercepts Jovi/BlueLM/Breeno without losing the normal power menu).
+- Double-Press Power -> Circle to Search / Screen Search, Screen Translate, Flashlight, Screenshot, or any app (plus Back Tap, Bottom Bar hold, Side Edge Volume, Quick Settings tiles, and widgets).
+- Push & Background Unlocker (Shizuku / ADB): live audit and one-tap fixes for Doze, Standby Bucket, background network policy, Google FCM, and OEM Autostart / Associated Startup, with safe rollback.
+- Live Home Screen Icon Badges: numeric counters or icon-matched dots over stock OriginOS/ColorOS launcher icons, including cloned apps.
+- Offline Custom Wake Word (ONNX Runtime) + CN-ROM toolkit: Anti-Brick Safe Debloater, Private DNS (DoT) & QS tile, A-GPS/GNSS monitor, Charging Wattmeter, CN-to-EN menu glossary, APK/XAPK/APKS installer, offline AI Photo Eraser & 3x upscaler, and Style Studio.
+
+Zero analytics, zero tracking SDKs, zero accounts — all core features work 100% offline.

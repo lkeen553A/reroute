@@ -34,5 +34,6 @@ releases/mapping_*.txt
 *.sqlite
 *.sqlite3
 
-# Local Reddit launch kit (keep private, do not publish to GitHub)
+# Local launch kits (keep private, do not publish to GitHub)
 REDDIT_POST.md
+XDA_POST.md

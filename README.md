@@ -1,10 +1,23 @@
 # Reroute
 
-**No-root hardware button remapper, AI assistant bridge, notification unlocker, and utility suite for Chinese-ROM Android phones (OriginOS & ColorOS).**
+**No-root hardware button remapper, AI assistant bridge, push notification unlocker, and utility suite for Chinese-ROM Android phones (OriginOS & ColorOS).**
 
-Free, offline-first, and built with zero telemetry.
+[![Release](https://img.shields.io/github/v/release/lkeen553A/reroute?style=flat-square&color=10B981)](https://github.com/lkeen553A/reroute/releases/latest)
+[![License: MIT](https://img.shields.io/badge/License-MIT-34D399?style=flat-square)](LICENSE)
+[![Zero Telemetry](https://img.shields.io/badge/Telemetry-Zero-0D9488?style=flat-square)](#privacy--zero-telemetry)
+[![VirusTotal](https://img.shields.io/badge/VirusTotal-67%2F68%20Clean-10B981?style=flat-square)](https://www.virustotal.com/gui/file/2b6c5869bff5377509b5df8ae2ac4759a6966466ef278b2a3521c1f981958577)
 
-> **Download:** Grab the latest signed APK from [GitHub Releases](https://github.com/lkeen553A/reroute/releases/latest), or inspect and build the full source yourself.
+> **Download:** Grab the latest signed APK from [GitHub Releases](https://github.com/lkeen553A/reroute/releases/latest), track automatic updates via **[Obtainium](https://github.com/ImranR98/Obtainium)** (`https://github.com/lkeen553A/reroute`), or inspect and build the full source yourself.
+
+---
+
+## Screenshots (Vivo X300 Ultra · CN OriginOS 7 / Android 17)
+
+| Home & Hardware Gestures | OriginOS Detection & Privacy |
+| :---: | :---: |
+| ![Home Dashboard & Gestures](docs/screenshots/reroute_01_home_gestures.png) | ![System & Transparent Permissions](docs/screenshots/reroute_02_system_privacy.png) |
+| **Offline AI Studio & CN-ROM Tools** | **Style Studio & Release Notes** |
+| ![Tools & Device Utilities](docs/screenshots/reroute_03_tools_ai.png) | ![Style Studio & Built-In Guide](docs/screenshots/reroute_04_studio_notes.png) |
 
 ---
 

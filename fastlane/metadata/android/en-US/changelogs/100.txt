@@ -1,0 +1,5 @@
+Initial open-source release (v1.0.0):
+- Hardware power-hold & double-press remapping for OriginOS 4-7 and ColorOS
+- Shizuku / ADB Push & Background Unlocker with safe rollback
+- Live Home Screen Icon Badges with clone support
+- Offline ONNX custom wake word, Private DNS tile, Safe Debloater, Charging Monitor, and AI Photo Studio
