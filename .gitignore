@@ -1,0 +1,38 @@
+# Build outputs & temp files
+.gradle/
+build/
+build_temp/
+*.class
+*.dex
+obj/
+bin/
+__pycache__/
+*.pyc
+tools/__pycache__/
+
+# IDE & OS
+.idea/
+*.iml
+.vscode/
+Thumbs.db
+.DS_Store
+*.log
+
+# Signing keys & secrets (NEVER commit!)
+keystore/
+*.jks
+*.keystore
+*.p12
+*.pem
+signing.properties
+*release.properties
+
+# Built APK binaries & local R8 mapping files
+releases/*.apk
+releases/*.idsig
+releases/mapping_*.txt
+*.sqlite
+*.sqlite3
+
+# Local Reddit launch kit (keep private, do not publish to GitHub)
+REDDIT_POST.md

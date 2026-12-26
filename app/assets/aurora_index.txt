@@ -1,0 +1,22 @@
+aurora_phone|Phone|com.android.contacts com.google.android.dialer
+aurora_camera|Camera|com.android.camera com.android.camera2 com.google.android.GoogleCamera
+aurora_gallery|Gallery|com.vivo.gallery com.google.android.apps.photos
+aurora_browser|Browser|com.vivo.browser com.android.chrome
+aurora_music|Music|com.android.bbkmusic com.google.android.apps.youtube.music
+aurora_weather|Weather|com.vivo.weather
+aurora_messages|Messages|com.android.mms com.google.android.apps.messaging
+aurora_clock|Clock|com.android.BBKClock com.android.deskclock
+aurora_files|Files|com.android.filemanager com.android.documentsui com.google.android.apps.nbu.files
+aurora_settings|Settings|com.android.settings
+aurora_calendar|Calendar|com.bbk.calendar com.google.android.calendar
+aurora_calculator|Calculator|com.android.bbkcalculator com.google.android.calculator
+aurora_contacts|Contacts|com.android.contacts com.android.contacts
+aurora_voice|Recorder|com.android.bbksoundrecorder
+aurora_store|Store|com.bbk.appstore com.android.vending
+aurora_theme|Themes|com.bbk.theme
+aurora_chat|ChatGPT|com.openai.chatgpt
+aurora_mail|Mail|com.vivo.email com.google.android.gm
+aurora_video|Video|com.google.android.youtube
+aurora_maps|Maps|com.google.android.apps.maps
+aurora_reroute|Reroute|dev.reroute.app
+aurora_search|Search|dev.reroute.app com.google.android.googlequicksearchbox

@@ -1,0 +1,45 @@
+{
+  "revision": 2026122601,
+  "items": [
+    {
+      "date": "2026-12-26",
+      "action": "guide",
+      "en": [
+        "Your permissions stay in your hands",
+        "Open System → Privacy & permissions to review or change any grant. In Shizuku setup, pick only the actions you want and confirm the list before anything runs."
+      ]
+    },
+    {
+      "date": "2026-12-26",
+      "action": "guide",
+      "en": [
+        "ServiceGuard watches the gesture service",
+        "Open System → Background activity → ServiceGuard and enable Watch for switch changes. If OEM battery management disables Accessibility, you get one quiet alert linking straight to Android Accessibility."
+      ]
+    },
+    {
+      "date": "2026-12-26",
+      "action": "gestures",
+      "en": [
+        "Voice input in Gemini & ChatGPT",
+        "Set the power-button hold to Gemini with microphone or ChatGPT Voice. If the overlay opens slowly on your ROM, tune timing in milliseconds under Gestures → Assistant timing."
+      ]
+    },
+    {
+      "date": "2026-12-26",
+      "action": "badges",
+      "en": [
+        "Icon badges and cloned apps",
+        "On supported OriginOS home screens, unread counters glide smoothly with your app icons. For cloned apps, long-press the app name inside Icon badges to set its exact launcher label."
+      ]
+    },
+    {
+      "date": "2026-12-26",
+      "action": "none",
+      "en": [
+        "Free, zero telemetry, GitHub Releases",
+        "Reroute is completely free and collects zero telemetry. Updates come straight from GitHub Releases. If you want to support development, tap the heart icon in the header."
+      ]
+    }
+  ]
+}

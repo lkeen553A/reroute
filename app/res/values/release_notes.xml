@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <integer name="current_release_items">3</integer>
+    <string-array name="release_notes">
+        <item>Hardware button and gesture remapping. Hold the power button for Google Gemini, ChatGPT, or Perplexity, or double-press for Circle to Search without root.</item>
+        <item>OriginOS and ColorOS system toolkit. Unlock background push notifications, live numeric icon badges, safe debloater, Private DNS, and charging diagnostics.</item>
+        <item>Zero telemetry and GitHub Releases updates. Everything stays on your device, with optional update checks directly from GitHub Releases.</item>
+    </string-array>
+</resources>

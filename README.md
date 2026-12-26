@@ -1,0 +1,118 @@
+# Reroute
+
+**No-root hardware button remapper, AI assistant bridge, notification unlocker, and utility suite for Chinese-ROM Android phones (OriginOS & ColorOS).**
+
+Free, offline-first, and built with zero telemetry.
+
+> **Download:** Grab the latest signed APK from [GitHub Releases](https://github.com/lkeen553A/reroute/releases/latest), or inspect and build the full source yourself.
+
+---
+
+## Features
+
+### Hardware Button & Gesture Remapping
+- **0.5 s Power Button Hold:** Intercepts the stock Chinese assistant (Jovi / BlueLM / Breeno) and launches **Google Gemini**, **Gemini with Microphone**, **Gemini Live**, **ChatGPT Voice**, **Perplexity**, **Claude**, or any installed app — with millisecond timing presets if your ROM flashes a brief overlay.
+- **Double-Hold Power:** Opens the standard Android power / restart menu without losing your remapped single hold.
+- **Double-Press Power:** Remaps the OEM Wallet shortcut to **Circle to Search / Screen Search**, **Screen Translate**, **Flashlight**, **Screenshot**, **Split Screen**, or any app.
+- **Extra Triggers:** Back-tap (accelerometer detector with live calibration), Bottom Navigation Bar hold (automatically hides behind keyboards and fullscreen video/games), Side Edge Volume slider/shortcut, Volume-key combos, Quick Settings tiles, and a Home Screen widget.
+
+### Offline Custom Wake Word
+- Optional 100% on-device wake word engine powered by **ONNX Runtime** (`Silero VAD` + `openWakeWord`).
+- Train `"Hey Reroute"` or any custom phrase locally with multi-take enrollment, far-field gain control, hard-negative rejection, and a zero-drain smart window policy.
+- Also supports intercepting screen-off stock voice wakeup (`Hi Jovi` / `Xiao V`) into your chosen assistant.
+
+### Push Notifications & Background Permissions Unlocker
+- Audits every installed app's **Doze exemption**, **Standby Bucket**, **background network policy**, **`POST_NOTIFICATIONS`**, **Google FCM** status, and OEM **Autostart / Associated Startup**.
+- Apply exemptions in one tap via **Shizuku** (you pick the exact actions and review the summary first), or export an exact **ADB script** to run from a PC. Includes safe rollback.
+
+### Live Home Screen Icon Badges
+- Renders crisp numeric unread counters (`1`, `5`, `99+`) or icon-matched colored dots directly over stock OriginOS and ColorOS home screen icons — including WhatsApp, Signal, Discord, Gmail, and **cloned/dual apps**.
+- Tracks home-screen page swipes, respects folders and dock rows, and optionally mutes noisy stock SMS badges.
+
+### OriginOS / ColorOS System Utilities
+- **Anti-Brick Safe Debloater:** Disable unused CN preloads with built-in browser/keyboard/launcher safeguards and one-tap rollback.
+- **Private DNS (DoT) & Quick Settings Tile:** One-tap presets for Cloudflare (`1.1.1.1`), Quad9, AdGuard, Google DNS, or custom hostnames.
+- **A-GPS & GNSS Monitor:** Configure SUPL/NTP servers and inspect live satellite lock status.
+- **Charging Monitor:** Real-time USB/battery wattage, voltage, current, charging efficiency, thermal readings, and session curve.
+- **ServiceGuard:** Watches the Accessibility gesture service and alerts you once if OEM battery management disables it.
+- **CN-to-EN Firmware Glossary:** Searchable dictionary mapping Chinese OriginOS/ColorOS menu strings to plain English.
+- **Super Pocket Cards:** Attach custom apps to OriginOS swipe-up pocket cards.
+- **Caffeine & Mobile Network Quick Settings Tiles.**
+
+### On-Device AI Photo Tools, Installer & Style Studio (Full Build)
+- **Offline AI Photo Eraser:** Remove objects or passers-by locally via ONNX Runtime (`LaMa`, `SlimSAM`, `YOLOX`, optional local diffusion refinement, and privacy blur).
+- **3× Photo Detail Upscaler:** Enhance small images completely offline.
+- **Reroute Installer:** Inspect signatures and permissions before installing `.apk`, `.xapk`, and `.apks` split bundles.
+- **Offline Voice Recorder:** Local audio recording and notes.
+- **Style Studio:** Aurora/Lumi/Anime icon packs, Glass Home widgets, and custom `.ttf` UI font previews.
+
+---
+
+## Privacy & Zero Telemetry
+
+Reroute is designed to stay strictly on your device:
+- **Zero analytics, zero crash-reporting servers, zero tracking SDKs, zero accounts, and zero device identifiers.**
+- All gesture settings, notification badge counts, wake word embeddings, and local crash diagnostics stay in private on-device storage.
+- **Network access (`INTERNET`) is used only for:**
+  1. Checking **GitHub Releases** (`api.github.com/repos/lkeen553A/reroute/releases/latest`) for app updates — only when update checks are enabled, and APKs download only when you explicitly tap Update.
+  2. Downloading optional on-device AI model files (if you explicitly tap download inside AI Photo Studio or Wake Word).
+  3. Opening the optional DonationAlerts webpage in your browser if you tap the support button.
+
+---
+
+## Permissions Explained
+
+Every permission in `AndroidManifest.xml` maps directly to a user-facing feature. Reroute does **not** request `QUERY_ALL_PACKAGES` (it uses scoped `<queries>` declarations instead).
+
+| Permission / Service | Why it is needed | Optional? |
+| --- | --- | --- |
+| **Accessibility Service** (`BIND_ACCESSIBILITY_SERVICE`) | Detects the stock OEM assistant/wallet overlay so Reroute can dismiss it and launch your chosen assistant or gesture, tracks launcher grids for live icon badges, and automates Autostart toggles when requested. Never logs passwords or transmits screen content. | Core for remapping & badges |
+| **Display over other apps** (`SYSTEM_ALERT_WINDOW`) | Draws the optional Bottom Bar trigger, Edge Volume gesture, live icon badge overlay, and allows launching assistants reliably from the lock screen. | Optional |
+| **Notification Listener** (`BIND_NOTIFICATION_LISTENER_SERVICE`) | Counts active unread notifications locally to draw live home-screen icon badges. Notification content never leaves your phone. | Only for Icon Badges |
+| **Microphone** (`RECORD_AUDIO` / `FOREGROUND_SERVICE_MICROPHONE`) | Used only if you enable the offline custom Wake Word engine or open Voice Recorder. | Only for Wake Word / Recorder |
+| **Install / Delete Packages** (`REQUEST_INSTALL_PACKAGES`, `UPDATE_PACKAGES_WITHOUT_USER_ACTION`, `REQUEST_DELETE_PACKAGES`) | Powers the built-in `.apk`/`.xapk`/`.apks` Reroute Installer and self-updates from GitHub Releases. | Only for Installer / Updates |
+| **Location** (`ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION`, `ACCESS_LOCATION_EXTRA_COMMANDS`) | Used strictly by the GNSS / A-GPS satellite monitor tool and A-GPS assistance data refresh. | Only for A-GPS Monitor |
+| **System Settings** (`WRITE_SETTINGS`, `WRITE_SECURE_SETTINGS`, `Shizuku`) | Optional (granted via Shizuku or ADB) for toggling Private DNS, granting background push exemptions, safe debloating, and voice-interaction service handoff. | Optional |
+| **Foreground Services & Boot** (`FOREGROUND_SERVICE_*`, `RECEIVE_BOOT_COMPLETED`, `WAKE_LOCK`, `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`, `POST_NOTIFICATIONS`) | Keeps the optional keep-alive shield, wake word listener, and model downloads running reliably across reboots on aggressive Chinese ROMs. | Optional |
+
+---
+
+## Keeping Reroute Alive on OriginOS
+
+Chinese OriginOS builds aggressively suspend background services and Accessibility helpers unless exempted. After installing Reroute:
+
+1. **Allow Restricted Settings (Android 13+):** Open **Settings → Apps → Reroute → three-dot menu (⋮) → Allow restricted settings**, then enable **Reroute · Gesture Service** in **Settings → Accessibility**.
+2. **Autostart & Associated Startup:** Open **iManager → App management → Autostart** (or **App Info → Permissions → Autostart**) and enable **Autostart** and **Associated startup** for both **Reroute** and **Google**.
+3. **High Background Power Usage:** Open **App Info → Battery → Background power usage** and select **High background power usage** (unrestricted) for **Reroute** and **Google**.
+4. **Lock in Recents:** Open Recent Apps, swipe down (or tap the card menu) on **Reroute**, and tap **Lock** so "Clear all" does not kill the service.
+5. **Lock-Screen Pop-ups (for power-button assistant on lock screen):** In App Info for **Reroute** and **Google**, enable **Display pop-up windows while running in the background** and **Show on lock screen**.
+
+---
+
+## Compatibility
+
+- **Vivo / iQOO** running **OriginOS 4, 5, 6, 7** (Android 11–17) — CN and Global builds.
+- **OPPO / OnePlus / Realme** running **ColorOS** (Android 11–17).
+- Requires **Android 11+ (API 30+)**; Full build includes ARM64 (`arm64-v8a`) ONNX Runtime native libraries.
+
+---
+
+## Building from Source
+
+Reroute builds directly with Android SDK Build-Tools (`aapt2`, `d8`/`r8`, `zipalign`, `apksigner`) and JDK 11+ via [`build_apk.ps1`](build_apk.ps1) — no heavyweight IDE project required.
+
+1. Create a local `signing.properties` (ignored by Git) pointing to your keystore, or build an unsigned/debug APK with `-SkipInstall`.
+2. Run:
+   ```powershell
+   powershell -NoProfile -ExecutionPolicy Bypass -File .\build_apk.ps1 -SkipInstall
+   ```
+
+---
+
+## Optional Support
+
+Reroute is completely free with no paywalls or locked features. If it makes your phone nicer to use, you can optionally support development via [DonationAlerts](https://www.donationalerts.com/r/reroute_app).
+
+---
+
+*Unofficial project, not affiliated with Vivo, iQOO, OPPO, OnePlus, Realme, or Google.*

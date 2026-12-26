@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Clean geometric container ring inside adaptive safe zone -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#286EE7B7"
+        android:strokeWidth="1.6"
+        android:pathData="M54,23 A31,31 0 1,0 54,85 A31,31 0 1,0 54,23 Z" />
+
+    <!-- Muted bypassed lower route (CN default path diverted away) -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#4894A3B8"
+        android:strokeWidth="5.2"
+        android:strokeLineCap="round"
+        android:pathData="M33,67 L71,67" />
+
+    <!-- Primary Reroute S-curve diversion path -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FF34D399"
+        android:strokeWidth="6.4"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M33,67 C48,67 51,41 68,41" />
+
+    <!-- Precision arrow chevron at rerouted destination -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FFF3F6F8"
+        android:strokeWidth="6.0"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M61,32 L72,41 L61,50" />
+
+    <!-- Origin hardware trigger node -->
+    <path
+        android:fillColor="#FFF3F6F8"
+        android:pathData="M33,61.5 A5.5,5.5 0 1,0 33,72.5 A5.5,5.5 0 1,0 33,61.5 Z" />
+
+    <!-- Secondary bypassed endpoint dot -->
+    <path
+        android:fillColor="#6694A3B8"
+        android:pathData="M71,63.5 A3.5,3.5 0 1,0 71,70.5 A3.5,3.5 0 1,0 71,63.5 Z" />
+</vector>

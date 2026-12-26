@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="author_support_donationalerts_url" translatable="false">https://www.donationalerts.com/r/reroute_app</string>
+    <string name="author_support_title">Support development</string>
+    <string name="author_support_summary">Optional support via DonationAlerts</string>
+    <string name="author_support_modal_title">Support Reroute</string>
+    <string name="author_support_body">Reroute is completely free, has no paywalls, and collects zero telemetry. If it helps you get more out of your phone, you can optionally support ongoing development.</string>
+    <string name="author_support_terms">Support is 100% voluntary and does not unlock or affect any features.</string>
+    <string name="author_support_donationalerts_methods">Support development (DonationAlerts)</string>
+    <string name="author_support_browser_missing">A web browser is required to open the support page. Install or enable a browser and try again.</string>
+</resources>
