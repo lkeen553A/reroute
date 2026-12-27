@@ -1,12 +1,12 @@
 {
-  "revision": 2026122701,
+  "revision": 2026122702,
   "items": [
     {
       "date": "2026-12-27",
       "action": "telegram",
       "en": [
-        "Questions, feedback & updates on @reroute_app",
-        "Have a question, ran into a quirk on your OriginOS or ColorOS build, or want to see new releases right away? Feel free to join our English Telegram channel (@reroute_app) — it's the easiest place to stay in the loop and share device feedback."
+        "Reroute Installer v1.0.3: Default APK Handler",
+        "Set Reroute Installer as your default APK/XAPK/APKS/APKM installer right from the app, install in 1 tap via Shizuku on OriginOS, and say goodbye to Recents reinstall loops. Questions or ROM feedback? Join @reroute_app on Telegram."
       ]
     },
     {

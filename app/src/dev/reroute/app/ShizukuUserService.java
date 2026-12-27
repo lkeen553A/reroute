@@ -110,9 +110,9 @@ public class ShizukuUserService extends IShizukuShellBridge.Stub {
                 total += file.getStatSize();
             }
             if (files.length == 1) {
-                runInstall(files[0], "install", "--user", "current", "-r", "-S", Long.toString(total));
+                installSingleWithAttribution(files[0], total);
             } else {
-                String created = runInstall(null, "install-create", "--user", "current", "-r", "-S", Long.toString(total));
+                String created = createSessionWithAttribution(total);
                 java.util.regex.Matcher m = java.util.regex.Pattern.compile("\\[([0-9]+)\\]").matcher(created);
                 if (!m.find()) return "Android did not return a session ID.";
                 session = m.group(1);
@@ -129,6 +129,31 @@ public class ShizukuUserService extends IShizukuShellBridge.Stub {
         } finally {
             if (session != null) try { runInstall(null, "install-abandon", session); } catch (Exception ignored) {}
             for (ParcelFileDescriptor fd : files) if (fd != null) try { fd.close(); } catch (Exception ignored) {}
+        }
+    }
+
+    private static void installSingleWithAttribution(ParcelFileDescriptor file, long total) throws Exception {
+        // Retain dev.reroute.app installer ownership on Android 14+ when ROM allows -i; fall back cleanly if rejected.
+        try {
+            ParcelFileDescriptor dup = file.dup();
+            try {
+                runInstall(dup, "install", "--user", "current", "-r", "-i", "dev.reroute.app", "-S", Long.toString(total));
+                return;
+            } finally {
+                try { dup.close(); } catch (Exception ignored) {}
+            }
+        } catch (Exception first) {
+            String msg = first.getMessage() == null ? "" : first.getMessage();
+            if (msg.contains("INSTALL_FAILED_") || msg.contains("INSTALL_PARSE_FAILED")) throw first;
+            runInstall(file, "install", "--user", "current", "-r", "-S", Long.toString(total));
+        }
+    }
+
+    private static String createSessionWithAttribution(long total) throws Exception {
+        try {
+            return runInstall(null, "install-create", "--user", "current", "-r", "-i", "dev.reroute.app", "-S", Long.toString(total));
+        } catch (Exception first) {
+            return runInstall(null, "install-create", "--user", "current", "-r", "-S", Long.toString(total));
         }
     }
 

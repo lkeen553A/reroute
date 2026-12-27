@@ -7,6 +7,7 @@ import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.*;
+import android.provider.Settings;
 import android.view.*;
 import android.widget.*;
 import java.io.*;
@@ -18,16 +19,34 @@ public final class ApkInstallActivity extends ToolPage {
     static final String APK = "application/vnd.android.package-archive";
     private final String resultAction = "dev.reroute.app.INSTALL." + UUID.randomUUID();
     private static final int PICK = 42;
+    private static final String PREFS = "reroute_installer";
+    private static final String KEY_METHOD = "method";
+    private static final String KEY_DEFAULT_PROMPTED = "default_prompt_shown";
+    private static final String STATE_CONSUMED = "consumed_incoming";
     private static final int MINT = 0xff34d399, PALE = 0xffcbd5e1;
+
     private LinearLayout content;
-    private TextView status, pick, quick, system, fallback, methodHint;
+    private LinearLayout defaultBannerHost;
+    private TextView status, pick, quick, secondaryAction, system, fallback, methodHint;
     private ProgressBar progress;
     private InstallerPackage current, permissionTarget;
     private volatile boolean closed;
     private volatile int session = -1;
-    private boolean busy, registered, handedOff;
+    private boolean busy, registered, handedOff, awaitingDefaultClear, consumedIncoming;
     private int method;
     private static final String[] METHODS = {"Auto", "Shizuku", "Android"};
+
+    private static final class DefaultHandlerInfo {
+        final InstallerPolicy.DefaultState state;
+        final String packageName;
+        final String label;
+
+        DefaultHandlerInfo(InstallerPolicy.DefaultState state, String packageName, String label) {
+            this.state = state;
+            this.packageName = packageName;
+            this.label = label;
+        }
+    }
 
     private final BroadcastReceiver receiver = new BroadcastReceiver() {
         @Override public void onReceive(Context c, Intent i) {
@@ -57,14 +76,15 @@ public final class ApkInstallActivity extends ToolPage {
             permissionTarget = null;
             if (selected == null || selected != current || !alive()) return;
             waitForWork(false, "", COL_MUTED);
-            if (grant == PackageManager.PERMISSION_GRANTED) confirmQuick(selected);
+            if (grant == PackageManager.PERMISSION_GRANTED) runShizukuInstall(selected, method == 0);
             else message("Shizuku access was denied. You can still install via Android.", COL_AMBER);
         });
     };
 
     @Override protected void onCreate(Bundle saved) {
         super.onCreate(saved);
-        method = getSharedPreferences("reroute_installer", MODE_PRIVATE).getInt("method", 0);
+        consumedIncoming = saved != null && saved.getBoolean(STATE_CONSUMED, false);
+        method = getSharedPreferences(PREFS, MODE_PRIVATE).getInt(KEY_METHOD, 0);
         if (method < 0 || method >= METHODS.length) method = 0;
         page("Reroute Installer");
         body.getChildAt(0).setOnClickListener(v -> {
@@ -72,9 +92,14 @@ public final class ApkInstallActivity extends ToolPage {
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP));
             finish();
         });
+        defaultBannerHost = new LinearLayout(this);
+        defaultBannerHost.setOrientation(LinearLayout.VERTICAL);
+        body.addView(defaultBannerHost, new LinearLayout.LayoutParams(-1, -2));
+
         content = new LinearLayout(this);
         content.setOrientation(LinearLayout.VERTICAL);
         body.addView(content, new LinearLayout.LayoutParams(-1, -2));
+
         progress = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
         progress.setIndeterminate(true);
         progress.setIndeterminateTintList(android.content.res.ColorStateList.valueOf(MINT));
@@ -91,7 +116,30 @@ public final class ApkInstallActivity extends ToolPage {
         else registerReceiver(receiver, filter);
         registered = true;
         empty();
-        receive(getIntent());
+        refreshDefaultInstallerBanner();
+        if (!consumedIncoming) {
+            receive(getIntent());
+        }
+        maybePromptDefaultInstallerOnFirstOpen();
+    }
+
+    @Override protected void onSaveInstanceState(Bundle out) {
+        super.onSaveInstanceState(out);
+        out.putBoolean(STATE_CONSUMED, consumedIncoming);
+    }
+
+    @Override protected void onResume() {
+        super.onResume();
+        DefaultHandlerInfo info = inspectDefaultHandler();
+        refreshDefaultInstallerBanner(info);
+        if (awaitingDefaultClear) {
+            awaitingDefaultClear = false;
+            if (info.state == InstallerPolicy.DefaultState.CHOOSER) {
+                launchDefaultChooserProbe();
+            } else if (info.state == InstallerPolicy.DefaultState.IS_DEFAULT) {
+                toast("Reroute Installer is now your default APK installer.");
+            }
+        }
     }
 
     private TextView text(LinearLayout parent, String value, int sp, int color, boolean bold) {
@@ -113,9 +161,139 @@ public final class ApkInstallActivity extends ToolPage {
         return box;
     }
 
+    // ---------------- Default APK Installer Detection & Switcher ----------------
+
+    private DefaultHandlerInfo inspectDefaultHandler() {
+        try {
+            PackageManager pm = getPackageManager();
+            Intent probe = new Intent(Intent.ACTION_VIEW);
+            probe.setDataAndType(UpdateFileProvider.getDefaultProbeUri(), APK);
+            probe.addCategory(Intent.CATEGORY_DEFAULT);
+            ResolveInfo ri = pm.resolveActivity(probe, PackageManager.MATCH_DEFAULT_ONLY);
+            String pkg = ri != null && ri.activityInfo != null ? ri.activityInfo.packageName : null;
+            String act = ri != null && ri.activityInfo != null ? ri.activityInfo.name : null;
+            InstallerPolicy.DefaultState state = InstallerPolicy.classifyDefaultHandler(getPackageName(), pkg, act);
+            String label = "System installer";
+            if (ri != null && pkg != null && state == InstallerPolicy.DefaultState.OTHER_DEFAULT) {
+                try {
+                    CharSequence appName = pm.getApplicationLabel(pm.getApplicationInfo(pkg, 0));
+                    if (appName != null && appName.length() > 0) label = appName.toString().trim();
+                } catch (RuntimeException | PackageManager.NameNotFoundException ignored) {
+                    label = pkg;
+                }
+            }
+            return new DefaultHandlerInfo(state, pkg, label);
+        } catch (RuntimeException e) {
+            return new DefaultHandlerInfo(InstallerPolicy.DefaultState.CHOOSER, null, "System installer");
+        }
+    }
+
+    private void refreshDefaultInstallerBanner() {
+        refreshDefaultInstallerBanner(inspectDefaultHandler());
+    }
+
+    private void refreshDefaultInstallerBanner(DefaultHandlerInfo info) {
+        if (defaultBannerHost == null) return;
+        defaultBannerHost.removeAllViews();
+        if (info.state == InstallerPolicy.DefaultState.IS_DEFAULT) {
+            LinearLayout pill = cardIn(defaultBannerHost);
+            GradientDrawable bg = new GradientDrawable();
+            bg.setColor(0xff0f241f);
+            bg.setStroke(dp(1), 0xff245446);
+            bg.setCornerRadius(dp(16));
+            pill.setBackground(bg);
+            pill.setPadding(dp(14), dp(10), dp(14), dp(10));
+            text(pill, "✓  Default APK installer on this device", 13, MINT, true);
+            return;
+        }
+
+        LinearLayout banner = cardIn(defaultBannerHost);
+        GradientDrawable bg = new GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                new int[]{0xff132723, 0xff0d1519});
+        bg.setCornerRadius(dp(18));
+        bg.setStroke(dp(1), 0xff2c6354);
+        banner.setBackground(bg);
+        banner.setPadding(dp(16), dp(14), dp(16), dp(14));
+
+        if (info.state == InstallerPolicy.DefaultState.CHOOSER) {
+            text(banner, "Set Reroute Installer as default", 15, Color.WHITE, true);
+            text(banner, "Tap below and choose Reroute Installer → Always so APK, XAPK, APKS, and APKM files open directly here instead of the stock installer.",
+                    13, PALE, false);
+            TextView btn = primaryActionIn(banner, "Set as default now", this::launchDefaultChooserProbe);
+            btn.setGravity(Gravity.CENTER);
+        } else {
+            text(banner, "Replace " + info.label + " as default", 15, Color.WHITE, true);
+            text(banner, "APK files currently open in " + info.label + ". Clear its defaults once, then pick Reroute Installer → Always.",
+                    13, PALE, false);
+            TextView clearBtn = primaryActionIn(banner, "1. Clear " + info.label + " defaults  ↗",
+                    () -> openStockInstallerDefaults(info));
+            clearBtn.setGravity(Gravity.CENTER);
+            TextView pickBtn = actionIn(banner, "2. Choose Reroute Installer → Always",
+                    this::launchDefaultChooserProbe);
+            pickBtn.setGravity(Gravity.CENTER);
+        }
+    }
+
+    private void maybePromptDefaultInstallerOnFirstOpen() {
+        if (current != null || busy) return;
+        SharedPreferences prefs = getSharedPreferences(PREFS, MODE_PRIVATE);
+        if (prefs.getBoolean(KEY_DEFAULT_PROMPTED, false)) return;
+        DefaultHandlerInfo info = inspectDefaultHandler();
+        if (info.state == InstallerPolicy.DefaultState.IS_DEFAULT) {
+            prefs.edit().putBoolean(KEY_DEFAULT_PROMPTED, true).apply();
+            return;
+        }
+        prefs.edit().putBoolean(KEY_DEFAULT_PROMPTED, true).apply();
+        String msg = info.state == InstallerPolicy.DefaultState.CHOOSER
+                ? "Would you like to set Reroute Installer as your phone's default APK/XAPK/APKS/APKM installer?\n\nIn the next dialog, select Reroute Installer → Always."
+                : "Your phone currently opens APK files with " + info.label + ".\n\nTo make Reroute Installer your default:\n1. Tap \"Set as default\" to open " + info.label + " settings.\n2. Tap Open by default → Clear defaults.\n3. Return here and select Reroute Installer → Always.";
+        createDarkDialog("Use Reroute Installer by default?", msg, null, "Set as default", () -> {
+            if (!alive()) return;
+            if (info.state == InstallerPolicy.DefaultState.CHOOSER) launchDefaultChooserProbe();
+            else openStockInstallerDefaults(info);
+        }, "Not now").show();
+    }
+
+    private void openStockInstallerDefaults(DefaultHandlerInfo info) {
+        if (info.packageName == null || info.packageName.isEmpty()) {
+            launchDefaultChooserProbe();
+            return;
+        }
+        awaitingDefaultClear = true;
+        Uri pkgUri = Uri.parse("package:" + info.packageName);
+        if (Build.VERSION.SDK_INT >= 31) {
+            Intent byDefault = new Intent(Settings.ACTION_APP_OPEN_BY_DEFAULT_SETTINGS, pkgUri);
+            if (open(byDefault)) {
+                toast("Tap \"Clear defaults\" / disable \"Open supported links\", then press Back.");
+                return;
+            }
+        }
+        Intent details = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, pkgUri);
+        if (open(details)) {
+            toast("Open \"Open by default\" → \"Clear defaults\", then press Back.");
+            return;
+        }
+        awaitingDefaultClear = false;
+        open(new Intent(Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS));
+    }
+
+    private void launchDefaultChooserProbe() {
+        Intent probe = new Intent(Intent.ACTION_VIEW);
+        probe.setDataAndType(UpdateFileProvider.getDefaultProbeUri(), APK);
+        probe.addCategory(Intent.CATEGORY_DEFAULT);
+        probe.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        try {
+            startActivity(probe);
+        } catch (RuntimeException e) {
+            toast("Open any .apk file in your file manager and pick Reroute Installer → Always.");
+        }
+    }
+
+    // ---------------- Screens ----------------
+
     private void empty() {
         content.removeAllViews();
-        quick = system = fallback = null;
+        quick = secondaryAction = system = fallback = null;
         LinearLayout box = header();
         ImageView mark = new ImageView(this);
         mark.setImageResource(R.mipmap.ic_reroute_installer);
@@ -124,29 +302,41 @@ public final class ApkInstallActivity extends ToolPage {
         lp.bottomMargin = dp(12);
         box.addView(mark, lp);
         text(box, "Install apps", 20, Color.WHITE, true).setGravity(Gravity.CENTER);
-        text(box, "APK   ·   XAPK   ·   APKS", 13, MINT, true).setGravity(Gravity.CENTER);
-        TextView intro = text(box, "Inspect version, size, and permissions before installing.", 14, PALE, false);
+        text(box, "APK   ·   XAPK   ·   APKS   ·   APKM", 13, MINT, true).setGravity(Gravity.CENTER);
+        TextView intro = text(box, "Inspect version, size, signature, and permissions before installing.", 14, PALE, false);
         intro.setPadding(0, dp(10), 0, dp(12));
         intro.setGravity(Gravity.CENTER);
         TextView choose = primaryActionIn(box, "Choose file", this::openPicker);
         choose.setGravity(Gravity.CENTER);
         pick.setVisibility(View.GONE);
+
         LinearLayout help = cardIn(content);
         text(help, "From Messengers & Files", 16, Color.WHITE, true);
-        text(help, "Tap \"Share\" on an APK/XAPK/APKS file and pick Reroute Installer. If it does not appear in the sheet, save the file and open it here.", 14, COL_MUTED, false);
+        text(help, "Tap any APK/XAPK/APKS/APKM file (or tap Share → Reroute Installer) to inspect and install directly here without stock OEM bloat.", 14, COL_MUTED, false);
         text(help, "How it works", 16, Color.WHITE, true).setPadding(0, dp(14), 0, dp(3));
-        text(help, "In \"Auto\" mode, Reroute Installer chooses the best installation path for your device. First-time installs are confirmed by the system; eligible updates only need your confirmation here.", 14, COL_MUTED, false);
+        text(help, "In \"Auto\" mode, Reroute Installer installs directly via Shizuku when running (1 tap, zero stock prompt) and claims Android 14+ update ownership so future updates stay fast.", 14, COL_MUTED, false);
     }
 
     private void showPackage(InstallerPackage p) {
         current = p;
         content.removeAllViews();
+        quick = secondaryAction = system = fallback = null;
         LinearLayout box = header();
         InstallerArchive a = p.archive;
-        boolean update = p.installed != null;
-        String kind = p.blocked != null ? "CANNOT INSTALL" : !update ? "INSTALL" : p.info.getLongVersionCode() == p.installed.getLongVersionCode()
-                ? "REINSTALL" : "UPDATE";
-        text(box, a.type + "   /   " + kind, 11, MINT, true).setLetterSpacing(.08f);
+        boolean hasInstalled = p.installed != null;
+        InstallerPolicy.InstallKind installKind = InstallerPolicy.classifyInstallKind(
+                p.blocked != null, hasInstalled,
+                hasInstalled ? p.installed.getLongVersionCode() : -1L,
+                p.info.getLongVersionCode());
+
+        String kindLabel;
+        switch (installKind) {
+            case BLOCKED: kindLabel = "CANNOT INSTALL"; break;
+            case NEW_INSTALL: kindLabel = "INSTALL"; break;
+            case ALREADY_INSTALLED: kindLabel = "ALREADY INSTALLED"; break;
+            default: kindLabel = "UPDATE"; break;
+        }
+        text(box, a.type + "   /   " + kindLabel, 11, MINT, true).setLetterSpacing(.08f);
         LinearLayout row = new LinearLayout(this);
         row.setGravity(Gravity.CENTER_VERTICAL);
         row.setPadding(0, dp(9), 0, dp(8));
@@ -163,27 +353,47 @@ public final class ApkInstallActivity extends ToolPage {
         View rule = new View(this);
         rule.setBackgroundColor(0x335ca1c9);
         box.addView(rule, -1, dp(1));
-        TextView version = text(box, "Version   " + (update ? p.previous + "  →  " : "") + p.version, 14, Color.WHITE, true);
+
+        String verLine = installKind == InstallerPolicy.InstallKind.UPDATE
+                ? "Version   " + p.previous + "  →  " + p.version
+                : installKind == InstallerPolicy.InstallKind.ALREADY_INSTALLED
+                ? "Version   " + p.version + "  (same version installed)"
+                : "Version   " + p.version;
+        TextView version = text(box, verLine, 14, Color.WHITE, true);
         version.setPadding(0, dp(12), 0, dp(4));
         String size = a.bytes < 1048576L ? Math.max(1, a.bytes / 1024) + " KB"
                 : String.format(Locale.getDefault(), "%.1f MB", a.bytes / 1048576d);
         text(box, size + "   ·   APKs in bundle: " + a.files.length + "   ·   API " + p.info.applicationInfo.minSdkVersion + "+", 13, PALE, false);
         if (a.skipped > 0) text(box, "Skipped splits for other devices: " + a.skipped, 13, COL_MUTED, false);
-        if (p.blocked == null) text(box, update ? "Signature matches installed version"
+        if (p.blocked == null) text(box, hasInstalled ? "Signature matches installed version"
                 : a.files.length > 1 ? "All split signatures verified" : "APK signature verified", 13, MINT, false);
         String permissions = "Permissions   " + p.permissions.size() + (p.added == 0 ? "" : "   ·   new " + p.added);
         if (p.permissions.isEmpty()) text(box, "No permissions requested", 14, PALE, false);
         else actionIn(box, permissions + "    ›", () -> showPermissions(p));
+
         if (p.blocked == null) {
             LinearLayout actions = cardIn(content);
-            quick = primaryActionIn(actions, !update ? "Install" :
-                    p.info.getLongVersionCode() == p.installed.getLongVersionCode() ? "Reinstall" : "Update",
-                    () -> installSelected(p));
+            Intent launchExisting = installKind == InstallerPolicy.InstallKind.ALREADY_INSTALLED
+                    && !p.info.packageName.equals(getPackageName())
+                    ? getPackageManager().getLaunchIntentForPackage(p.info.packageName) : null;
+
+            if (launchExisting != null) {
+                // Already at the exact same versionCode: offer Open app first so users aren't forced into a reinstall loop.
+                quick = primaryActionIn(actions, "Open app", () -> open(launchExisting));
+                secondaryAction = actionIn(actions, "Reinstall anyway", () -> installSelected(p));
+                secondaryAction.setGravity(Gravity.CENTER);
+                secondaryAction.setFilterTouchesWhenObscured(true);
+            } else {
+                String cta = installKind == InstallerPolicy.InstallKind.NEW_INSTALL ? "Install"
+                        : installKind == InstallerPolicy.InstallKind.ALREADY_INSTALLED ? "Reinstall"
+                        : "Update";
+                quick = primaryActionIn(actions, cta, () -> installSelected(p));
+            }
             system = actionIn(actions, methodTitle(), () -> showDarkPicker("Install method",
-                    Arrays.asList("Auto · best for device", "Shizuku only", "Android system dialog"), index -> {
+                    Arrays.asList("Auto · Shizuku first, else Android", "Shizuku only", "Android system dialog"), index -> {
                         if (busy || current != p || index < 0 || index >= METHODS.length) return;
                         method = index;
-                        getSharedPreferences("reroute_installer", MODE_PRIVATE).edit().putInt("method", index).apply();
+                        getSharedPreferences(PREFS, MODE_PRIVATE).edit().putInt(KEY_METHOD, index).apply();
                         system.setText(methodTitle());
                         updateMethodHint(p);
                         message("", COL_MUTED);
@@ -224,30 +434,30 @@ public final class ApkInstallActivity extends ToolPage {
     }
 
     private void updateMethodHint(InstallerPackage p) {
-        if (directUpdate(p)) {
-            methodHint.setText("Confirm this update inside Reroute Installer. The phone may still ask for additional confirmation.");
-        } else if (method == 1) {
-            methodHint.setText("On some phones, a system prompt may still appear even with Shizuku.");
-        } else if (method == 2 || RomProfile.isOriginOs(this)) {
-            methodHint.setText("Confirm the installation in Android's system dialog. Make sure you trust the source.");
+        if (method == 1) {
+            methodHint.setText("Installs directly via Shizuku with dev.reroute.app ownership (no stock OEM dialog).");
+        } else if (method == 2) {
+            methodHint.setText("Uses Android's PackageInstaller session with update ownership requested on Android 14+.");
+        } else if (ShizukuHelper.getState(this) == ShizukuHelper.State.READY) {
+            methodHint.setText("Shizuku is ready — tapping Install/Update installs directly in one tap.");
+        } else if (directUpdate(p)) {
+            methodHint.setText("Eligible for direct update without an extra Android confirmation dialog.");
         } else {
-            methodHint.setText("Uses Shizuku when available; otherwise opens Android's system dialog.");
+            methodHint.setText("Uses Shizuku automatically when running; otherwise uses Android's PackageInstaller.");
         }
     }
 
     private void installSelected(InstallerPackage p) {
         if (busy || !hasWindowFocus() || current != p || p.blocked != null) return;
-        if (directUpdate(p)) {
-            String details = p.name + "\n" + p.info.packageName + "\n" + p.previous + "  →  " + p.version
-                    + (p.added == 0 ? "" : "\nNew permissions: " + p.added)
-                    + "\n\nAfter confirming, the update may install without an extra Android dialog.";
-            createDarkDialog("Confirm update?", details, null, "Update", () -> {
-                if (alive() && current == p && !busy) commitSystem(p, true);
-            }, "Cancel").show();
-        } else if (method == 2 || (method == 0 && RomProfile.isOriginOs(this))) {
-            // OriginOS also confirms shell installs. Use one system dialog and retain installer attribution.
+        if (method == 2) {
             commitSystem(p, false);
-        } else prepareQuick(p);
+        } else if (method == 1) {
+            prepareShizukuOrFallback(p, false);
+        } else {
+            // Auto mode: prefer Shizuku when running (instant, zero stock Vivo/Google prompt, retains attribution).
+            // Otherwise use directUpdate() if eligible, else PackageInstaller.Session with update ownership.
+            prepareShizukuOrFallback(p, true);
+        }
     }
 
     private void showPermissions(InstallerPackage p) {
@@ -259,19 +469,39 @@ public final class ApkInstallActivity extends ToolPage {
 
     @Override protected void onNewIntent(Intent i) {
         super.onNewIntent(i);
-        if (!busy && permissionTarget == null) { setIntent(i); receive(i); }
+        if (!busy && permissionTarget == null) {
+            consumedIncoming = false;
+            setIntent(i);
+            receive(i);
+        }
     }
 
     private void receive(Intent i) {
-        if (i == null || busy || Intent.ACTION_MAIN.equals(i.getAction())) return;
+        if (i == null || busy) return;
+        if (InstallerPolicy.shouldIgnoreLaunchIntent(i.getFlags(), i.getAction())) return;
         try {
             Uri uri = Intent.ACTION_SEND.equals(i.getAction()) ? i.getParcelableExtra(Intent.EXTRA_STREAM) : i.getData();
             if (uri == null) uri = i.getData();
             ClipData clip = i.getClipData();
             if (uri == null && clip != null && clip.getItemCount() > 0) uri = clip.getItemAt(0).getUri();
-            if (uri != null && "content".equals(uri.getScheme())) prepare(uri);
-            else if (uri != null || i.getAction() != null) message("Save the file and select it from Reroute Installer.", COL_AMBER);
-        } catch (RuntimeException badInput) { message("Could not read file link.", COL_CORAL); }
+            if (UpdateFileProvider.isDefaultProbeUri(uri)) {
+                consumedIncoming = true;
+                setIntent(new Intent(Intent.ACTION_MAIN));
+                refreshDefaultInstallerBanner();
+                toast("Reroute Installer selected! If you tapped \"Always\", it is now your default.");
+                return;
+            }
+            if (uri != null && ("content".equals(uri.getScheme()) || "file".equals(uri.getScheme()))) {
+                consumedIncoming = true;
+                // Clear intent immediately so reopening from Recents / rotation never loops back into Reinstall.
+                setIntent(new Intent(Intent.ACTION_MAIN));
+                prepare(uri);
+            } else if (uri != null || i.getAction() != null) {
+                message("Save the file and select it from Reroute Installer.", COL_AMBER);
+            }
+        } catch (RuntimeException badInput) {
+            message("Could not read file link.", COL_CORAL);
+        }
     }
 
     private void openPicker() {
@@ -287,9 +517,23 @@ public final class ApkInstallActivity extends ToolPage {
     @Override protected void onActivityResult(int request, int result, Intent i) {
         super.onActivityResult(request, result, i);
         if (request == PICK && result == RESULT_OK && i != null && !busy) {
+            consumedIncoming = false;
             setIntent(i);
             receive(i);
         }
+    }
+
+    private InputStream openIncomingStream(Uri uri) throws IOException {
+        if ("file".equals(uri.getScheme())) {
+            String path = uri.getPath();
+            if (path == null || path.isEmpty()) throw new FileNotFoundException("Empty file path.");
+            File f = new File(path);
+            if (!f.isFile() || !f.canRead()) throw new FileNotFoundException("Cannot read file.");
+            return new FileInputStream(f);
+        }
+        InputStream in = getContentResolver().openInputStream(uri);
+        if (in == null) throw new IOException("Failed to open file.");
+        return in;
     }
 
     private void prepare(Uri uri) {
@@ -303,8 +547,7 @@ public final class ApkInstallActivity extends ToolPage {
             try {
                 dir = InstallerArchive.newDir(getCacheDir());
                 InstallerArchive snapshot;
-                try (InputStream input = getContentResolver().openInputStream(uri)) {
-                    if (input == null) throw new IOException("Failed to open file.");
+                try (InputStream input = openIncomingStream(uri)) {
                     snapshot = InstallerArchive.stage(dir, input, Build.SUPPORTED_ABIS,
                             getResources().getDisplayMetrics().densityDpi, () -> closed);
                 }
@@ -329,43 +572,51 @@ public final class ApkInstallActivity extends ToolPage {
         }, "RerouteInstallerCheck").start();
     }
 
-    private void prepareQuick(InstallerPackage p) {
+    private void prepareShizukuOrFallback(InstallerPackage p, boolean allowAndroidFallback) {
         if (busy || p != current) return;
         waitForWork(true, "Preparing installation…", COL_MUTED);
         new Thread(() -> {
-            if (!ShizukuHelper.isBinderAlive()) ShizukuHelper.waitForBinderSync(getApplicationContext(), 1500L);
+            if (!ShizukuHelper.isBinderAlive()) ShizukuHelper.waitForBinderSync(getApplicationContext(), 1200L);
             ShizukuHelper.State state = ShizukuHelper.getState(getApplicationContext());
             runOnUiThread(() -> {
                 if (!alive() || current != p) return;
                 waitForWork(false, "", COL_MUTED);
-                if (state == ShizukuHelper.State.READY) confirmQuick(p);
-                else if (method == 0) commitSystem(p, false);
-                else if (state == ShizukuHelper.State.NO_PERMISSION) {
+                if (state == ShizukuHelper.State.READY) {
+                    runShizukuInstall(p, allowAndroidFallback);
+                } else if (allowAndroidFallback) {
+                    commitSystem(p, directUpdate(p));
+                } else if (state == ShizukuHelper.State.NO_PERMISSION) {
                     permissionTarget = p;
                     message("Approve Reroute access in Shizuku.", COL_AMBER);
                     ShizukuHelper.requestPermission(ShizukuHelper.SHIZUKU_REQ_CODE);
-                } else message("Start Shizuku or switch install method to \"Auto\".", COL_AMBER);
+                } else {
+                    message("Start Shizuku or switch install method to \"Auto\".", COL_AMBER);
+                }
             });
         }, "RerouteInstallerCheckService").start();
     }
 
-    private void confirmQuick(InstallerPackage p) {
-        String details = p.name + "\n" + p.info.packageName + "\nVersion " + p.version
-                + "\n\nReroute Installer uses Shizuku. The phone may still ask for confirmation. Continue only if you trust the source.";
-        createDarkDialog("Install app?", details, null, "Install", () -> {
-            if (!alive() || current != p || busy) return;
-            waitForWork(true, "Installing via Shizuku… If a confirmation appears, verify the app name.", COL_MUTED);
-            new Thread(() -> {
-                String error;
-                try { error = ShizukuHelper.installConfirmedApks(getApplicationContext(), p.archive.files); }
-                catch (Exception e) { error = "Could not send files. Check your Shizuku connection."; }
-                String result = error;
-                runOnUiThread(() -> {
-                    if (!alive() || current != p) return;
-                    if ("".equals(result)) success(); else failed(result);
-                });
-            }, "RerouteInstallerShizuku").start();
-        }, "Cancel").show();
+    private void runShizukuInstall(InstallerPackage p, boolean allowAndroidFallback) {
+        if (!alive() || current != p || busy) return;
+        waitForWork(true, "Installing via Shizuku…", COL_MUTED);
+        new Thread(() -> {
+            String error;
+            try { error = ShizukuHelper.installConfirmedApks(getApplicationContext(), p.archive.files); }
+            catch (Exception e) { error = "Could not send files. Check your Shizuku connection."; }
+            String result = error;
+            runOnUiThread(() -> {
+                if (!alive() || current != p) return;
+                if ("".equals(result)) {
+                    success();
+                } else if (allowAndroidFallback && result != null
+                        && (result.contains("blocked by system security") || result.contains("USER_RESTRICTED"))) {
+                    busy = false;
+                    commitSystem(p, directUpdate(p));
+                } else {
+                    failed(result);
+                }
+            });
+        }, "RerouteInstallerShizuku").start();
     }
 
     private void commitSystem(InstallerPackage p, boolean confirmedUpdate) {
@@ -382,6 +633,10 @@ public final class ApkInstallActivity extends ToolPage {
                 PackageInstaller.SessionParams options = new PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL);
                 options.setSize(p.archive.bytes);
                 options.setAppPackageName(p.info.packageName);
+                options.setInstallReason(PackageManager.INSTALL_REASON_USER);
+                if (Build.VERSION.SDK_INT >= 34) {
+                    try { options.setRequestUpdateOwnership(true); } catch (Throwable ignored) {}
+                }
                 if (Build.VERSION.SDK_INT >= 31) options.setRequireUserAction(confirmedUpdate && directUpdate(p)
                         ? PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED
                         : PackageInstaller.SessionParams.USER_ACTION_REQUIRED);
@@ -429,7 +684,8 @@ public final class ApkInstallActivity extends ToolPage {
         for (ResolveInfo r : getPackageManager().queryIntentActivities(view, PackageManager.MATCH_SYSTEM_ONLY)) {
             String name = r.activityInfo.packageName;
             if (!name.equals("com.android.packageinstaller") && !name.equals("com.google.android.packageinstaller")
-                    && !name.equals("com.vivo.packageinstaller")) continue;
+                    && !name.equals("com.vivo.packageinstaller") && !name.equals("com.miui.global.packageinstaller")
+                    && !name.equals("com.bbk.appstore")) continue;
             if (open(view.setClassName(name, r.activityInfo.name))) { handedOff = true; return; }
         }
         message("System installer is unavailable.", COL_AMBER);
@@ -438,16 +694,28 @@ public final class ApkInstallActivity extends ToolPage {
     private void success() {
         session = -1;
         InstallerPackage p = current;
+        consumedIncoming = true;
+        setIntent(new Intent(Intent.ACTION_MAIN));
+        if (p != null && p.info.packageName.equals(getPackageName())) {
+            try { UpdateFileProvider.getUpdateFile(this).delete(); } catch (Throwable ignored) {}
+        }
         waitForWork(false, "", COL_MUTED);
         content.removeAllViews();
         LinearLayout box = header();
-        text(box, "INSTALLED", 12, MINT, true);
-        text(box, p.name, 22, Color.WHITE, true);
-        text(box, p.info.packageName + "\nVersion " + p.version, 14, PALE, false);
-        if (!p.info.packageName.equals(getPackageName())) {
-            Intent launch = getPackageManager().getLaunchIntentForPackage(p.info.packageName);
-            if (launch != null) primaryActionIn(box, "Open an app", () -> open(launch)).setGravity(Gravity.CENTER);
+        text(box, "INSTALLED", 12, MINT, true).setLetterSpacing(.08f);
+        text(box, p != null ? p.name : "Application", 22, Color.WHITE, true);
+        if (p != null) {
+            text(box, p.info.packageName + "\nVersion " + p.version, 14, PALE, false);
+            if (!p.info.packageName.equals(getPackageName())) {
+                Intent launch = getPackageManager().getLaunchIntentForPackage(p.info.packageName);
+                if (launch != null) {
+                    TextView openBtn = primaryActionIn(box, "Open app", () -> open(launch));
+                    openBtn.setGravity(Gravity.CENTER);
+                }
+            }
         }
+        TextView doneBtn = actionIn(box, "Done", this::finish);
+        doneBtn.setGravity(Gravity.CENTER);
         discard();
     }
 
@@ -466,7 +734,7 @@ public final class ApkInstallActivity extends ToolPage {
     private void waitForWork(boolean on, String label, int color) {
         busy = on;
         progress.setVisibility(on ? View.VISIBLE : View.GONE);
-        for (TextView button : new TextView[]{pick, quick, system, fallback}) {
+        for (TextView button : new TextView[]{pick, quick, secondaryAction, system, fallback}) {
             if (button != null) { button.setEnabled(!on); button.setAlpha(on ? .5f : 1f); }
         }
         message(label, color);
@@ -477,7 +745,7 @@ public final class ApkInstallActivity extends ToolPage {
         if (current != null && !handedOff) InstallerArchive.clear(current.archive.dir);
         handedOff = false;
         current = null;
-        quick = system = fallback = methodHint = null;
+        quick = secondaryAction = system = fallback = methodHint = null;
     }
 
     @Override protected void onDestroy() {

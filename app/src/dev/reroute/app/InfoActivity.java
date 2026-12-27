@@ -6396,11 +6396,12 @@ public class InfoActivity extends Activity {
         divLp.setMargins(0, dpInt(14), 0, dpInt(12));
         card.addView(div);
 
-        // Changelog Box
-        TextView tvNotes = new TextView(this);
-        tvNotes.setText(TextUtils.isEmpty(info.changelog)
+        // Changelog Box (strip raw markdown markers cleanly for native reading)
+        String rawNotes = TextUtils.isEmpty(info.changelog)
                 ? "• Stability and OriginOS compatibility improvements"
-                : info.changelog);
+                : cleanOtaMarkdown(info.changelog);
+        TextView tvNotes = new TextView(this);
+        tvNotes.setText(rawNotes);
         tvNotes.setTextSize(12.5f);
         tvNotes.setLineSpacing(dpInt(3), 1f);
         tvNotes.setTextColor(EliteUiComponents.COL_PLATINUM);
@@ -6409,13 +6410,40 @@ public class InfoActivity extends Activity {
                 dp, 12f, EliteUiComponents.COL_WELL, EliteUiComponents.COL_WELL,
                 0x1AFFFFFF, 0x0CFFFFFF, 0x06FFFFFF
         ));
-        tvNotes.setLinkTextColor(0xFF38BDF8);
+        tvNotes.setLinkTextColor(0xFF34D399);
         try {
             android.text.util.Linkify.addLinks(tvNotes, android.text.util.Linkify.WEB_URLS);
             tvNotes.setMovementMethod(android.text.method.LinkMovementMethod.getInstance());
         } catch (Throwable ignored) {
         }
         card.addView(tvNotes);
+
+        // Permanent Community & Voluntary Support Footer shown on every OTA update
+        TextView tvOtaCommunity = new TextView(this);
+        tvOtaCommunity.setText(
+                "• Questions, ROM feedback & release updates on our English Telegram channel: https://t.me/reroute_app\n\n"
+                + "• 100% Free & Independent Open-Source Project: Reroute is still an early-stage independent MIT project with zero telemetry, no ads, and no paywalls — every feature stays free for everyone. If it saves you time on your phone and you'd like to help support ongoing development, voluntary donations via DonationAlerts are always warmly appreciated (never required): https://www.donationalerts.com/r/reroute_app"
+        );
+        tvOtaCommunity.setTextSize(12f);
+        tvOtaCommunity.setLineSpacing(dpInt(2), 1f);
+        tvOtaCommunity.setTextColor(EliteUiComponents.COL_SECONDARY);
+        tvOtaCommunity.setPadding(dpInt(12), dpInt(10), dpInt(12), dpInt(10));
+        tvOtaCommunity.setBackground(new EliteUiComponents.MachinedGlassDrawable(
+                dp, 12f, 0xFF0E1D19, 0xFF0B1416,
+                0x3634D399, 0x10FFFFFF, 0x06FFFFFF
+        ));
+        tvOtaCommunity.setLinkTextColor(0xFF6EE7B7);
+        try {
+            android.text.util.Linkify.addLinks(tvOtaCommunity, android.text.util.Linkify.WEB_URLS);
+            tvOtaCommunity.setMovementMethod(android.text.method.LinkMovementMethod.getInstance());
+        } catch (Throwable ignored) {
+        }
+        LinearLayout.LayoutParams ocLp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
+        );
+        ocLp.topMargin = dpInt(10);
+        tvOtaCommunity.setLayoutParams(ocLp);
+        card.addView(tvOtaCommunity);
 
         // Progress Bar + Status (initially hidden until download starts)
         final LinearLayout progWrap = new LinearLayout(this);
@@ -7616,6 +7644,18 @@ public class InfoActivity extends Activity {
                 break;
             case none: break;
         }
+    }
+
+    private static String cleanOtaMarkdown(String raw) {
+        if (raw == null) return "";
+        String s = raw.replace("\r\n", "\n");
+        int dlIdx = s.indexOf("### Downloads");
+        if (dlIdx > 0) s = s.substring(0, dlIdx).trim();
+        s = s.replaceAll("(?m)^#{1,4}\\s*", "");
+        s = s.replace("**", "").replace("`", "");
+        s = s.replaceAll("(?m)^\\s*-\\s+", "• ");
+        s = s.replaceAll("\\*([^\\n*]+)\\*", "$1");
+        return s.trim();
     }
 
     private String formatByteSize(long bytes) {

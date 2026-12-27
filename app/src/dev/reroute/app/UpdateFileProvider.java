@@ -19,7 +19,20 @@ public class UpdateFileProvider extends ContentProvider {
     public static final String AUTHORITY = "dev.reroute.app.updateprovider";
     private static final String FILE_SEGMENT = "update.apk";
     private static final String STAGED_SEGMENT = "installer";
+    private static final String PROBE_SEGMENT = "default-probe.apk";
     private static final String MIME_APK = "application/vnd.android.package-archive";
+
+    static Uri getDefaultProbeUri() {
+        return new Uri.Builder()
+                .scheme("content")
+                .authority(AUTHORITY)
+                .appendPath(PROBE_SEGMENT)
+                .build();
+    }
+
+    static boolean isDefaultProbeUri(Uri uri) {
+        return uri != null && getDefaultProbeUri().equals(uri);
+    }
 
     public static File getUpdateFile(Context context) {
         File dir = new File(context.getCacheDir(), "updates");

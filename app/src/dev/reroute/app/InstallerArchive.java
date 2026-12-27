@@ -168,7 +168,9 @@ final class InstallerArchive {
                 if (part.getEntry("AndroidManifest.xml") == null) throw new IOException("One of the archive entries is not a valid APK.");
             }
         }
-        return new InstallerArchive(dir, files, zip.getEntry("manifest.json") != null ? "XAPK" : "APKS",
+        String bundleType = zip.getEntry("manifest.json") != null ? "XAPK"
+                : zip.getEntry("info.json") != null ? "APKM" : "APKS";
+        return new InstallerArchive(dir, files, bundleType,
                 total, names.size() - selected.size());
     }
 }
