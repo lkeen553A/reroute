@@ -54,6 +54,7 @@ YOUTUBE_URL = "https://www.youtube.com/@reroute_android"
 YT_GUIDE_URL = "https://youtu.be/WvKw7zb1R9I"
 YT_SHORT_1 = "https://youtube.com/shorts/6UlZGGrBtgg"
 YT_SHORT_2 = "https://youtube.com/shorts/NRVV_QhZZv8"
+YT_SHORT_3 = "https://youtube.com/shorts/tLrDKexFx5k"
 VT_LITE_URL = "https://www.virustotal.com/gui/file/2fb20abe88624f9692d366e401e770f8aa2d8443099465574f073ba68c4c9b7f/detection"
 VT_FULL_URL = "https://www.virustotal.com/gui/file/2b6c5869bff5377509b5df8ae2ac4759a6966466ef278b2a3521c1f981958577"
 
@@ -504,6 +505,7 @@ def render_landing_html(fp_upper: str, fp_colon: str, apks: list[dict]) -> str:
           <a class="btn btn-primary" href="{YT_GUIDE_URL}" target="_blank" rel="noopener">Watch Full 47s Walkthrough (1080p)</a>
           <a class="btn btn-ghost" href="{YT_SHORT_1}" target="_blank" rel="noopener">Short: Power → Gemini</a>
           <a class="btn btn-ghost" href="{YT_SHORT_2}" target="_blank" rel="noopener">Short: Push Fix &amp; Installer</a>
+          <a class="btn btn-ghost" href="{YT_SHORT_3}" target="_blank" rel="noopener">Short: 5 Day-1 Fixes</a>
         </div>
       </div>
       <div class="card">
