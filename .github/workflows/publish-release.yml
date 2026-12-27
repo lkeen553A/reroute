@@ -1,0 +1,104 @@
+name: Publish GitHub Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  publish-release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Fetch signed APKs from F-Droid repo branch (gh-pages)
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          VER="${TAG#v}"
+          git fetch origin gh-pages --depth=1
+          mkdir -p dist
+          git show "origin/gh-pages:fdroid/repo/Reroute_v${VER}_release.apk" > "dist/Reroute_v${VER}_release.apk"
+          git show "origin/gh-pages:fdroid/repo/Reroute_Lite_v${VER}_release.apk" > "dist/Reroute_Lite_v${VER}_release.apk"
+          git show "origin/gh-pages:fdroid/repo/index-v2.json" > dist/index-v2.json
+
+          python3 - <<'PY'
+          import hashlib, json, os, sys
+          ver = os.environ["TAG"].lstrip("v")
+          idx = json.load(open("dist/index-v2.json", encoding="utf-8"))
+          versions = idx["packages"]["dev.reroute.app"]["versions"]
+          expected = {}
+          for v in versions.values():
+              f = v["file"]
+              name = os.path.basename(f["name"])
+              expected[name] = f["sha256"]
+          for fname in (f"Reroute_v{ver}_release.apk", f"Reroute_Lite_v{ver}_release.apk"):
+              data = open(f"dist/{fname}", "rb").read()
+              actual = hashlib.sha256(data).hexdigest()
+              assert fname in expected, f"{fname} missing in index-v2.json"
+              assert actual == expected[fname], f"SHA-256 mismatch for {fname}: {actual} != {expected[fname]}"
+              print(f"VERIFIED {fname}: {len(data)} bytes, sha256={actual}")
+          PY
+
+      - name: Build release notes
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          VER="${TAG#v}"
+          FULL_APK="dist/Reroute_v${VER}_release.apk"
+          LITE_APK="dist/Reroute_Lite_v${VER}_release.apk"
+          FULL_SHA="$(sha256sum "$FULL_APK" | awk '{print $1}')"
+          LITE_SHA="$(sha256sum "$LITE_APK" | awk '{print $1}')"
+          FULL_MB="$(awk -v b="$(wc -c < "$FULL_APK")" 'BEGIN { printf "%.2f MB", b/1048576 }')"
+          LITE_KB="$(awk -v b="$(wc -c < "$LITE_APK")" 'BEGIN { printf "%d KB", (b+512)/1024 }')"
+          VCODE="$(grep -oP 'android:versionCode="\K[0-9]+' app/AndroidManifest.xml | head -n 1)"
+          CHANGELOG_FILE="fastlane/metadata/android/en-US/changelogs/${VCODE}.txt"
+
+          {
+            echo "## What's new in ${TAG}"
+            echo ""
+            if [ -f "$CHANGELOG_FILE" ]; then
+              cat "$CHANGELOG_FILE"
+            else
+              echo "- Stability and compatibility improvements."
+            fi
+            echo ""
+            echo "## Downloads & Checksums"
+            echo ""
+            echo "| File | Edition | Size | SHA-256 |"
+            echo "| --- | --- | --- | --- |"
+            echo "| \`Reroute_Lite_v${VER}_release.apk\` | Lite (Universal, no ONNX) | ${LITE_KB} | \`${LITE_SHA}\` |"
+            echo "| \`Reroute_v${VER}_release.apk\` | Full (\`arm64-v8a\`, with ONNX AI Studio & Wake Word) | ${FULL_MB} | \`${FULL_SHA}\` |"
+            echo ""
+            echo "Both builds share package ID \`dev.reroute.app\` and the same release signing certificate (\`b4:4f:8a:84:20:85:24:f4:b9:72:e7:b3:89:bb:fe:a0:f1:d6:6b:5e:e0:a1:c5:fd:2c:51:ee:84:c6:f2:24:7f\`)."
+            echo ""
+            echo "- **F-Droid Repo & Obtainium:** https://lkeen553a.github.io/reroute/"
+            echo "- **Telegram updates & ROM feedback:** https://t.me/reroute_app"
+            echo "- **Optional support (DonationAlerts & direct crypto):** https://lkeen553a.github.io/reroute/#support"
+          } > dist/RELEASE_NOTES.md
+          cat dist/RELEASE_NOTES.md
+
+      - name: Create or update GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          VER="${TAG#v}"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release edit "$TAG" --title "Reroute ${TAG}" --notes-file dist/RELEASE_NOTES.md --latest
+            gh release upload "$TAG" "dist/Reroute_v${VER}_release.apk" "dist/Reroute_Lite_v${VER}_release.apk" --clobber
+          else
+            gh release create "$TAG" \
+              "dist/Reroute_v${VER}_release.apk" \
+              "dist/Reroute_Lite_v${VER}_release.apk" \
+              --title "Reroute ${TAG}" \
+              --notes-file dist/RELEASE_NOTES.md \
+              --latest
+          fi
