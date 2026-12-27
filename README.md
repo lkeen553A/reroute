@@ -8,6 +8,7 @@
 [![F-Droid Repo](https://img.shields.io/badge/F--Droid-Official%20Repo-10B981?style=flat-square)](https://lkeen553A.github.io/reroute/)
 [![Obtainium](https://img.shields.io/badge/Obtainium-1--Tap%20Add-34D399?style=flat-square)](https://apps.obtainium.imranr.dev/redirect?r=obtainium%3A%2F%2Fapp%2F%7B%22id%22%3A%22dev.reroute.app%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Flkeen553A%2Freroute%22%2C%22author%22%3A%22lkeen553A%22%2C%22name%22%3A%22Reroute%22%7D)
 [![Telegram](https://img.shields.io/badge/Telegram-%40reroute__app-26A5E4?style=flat-square)](https://t.me/reroute_app)
+[![YouTube Shorts](https://img.shields.io/badge/YouTube-Demos-FF0000?style=flat-square)](https://www.youtube.com/@reroute_android)
 [![License: MIT](https://img.shields.io/badge/License-MIT-34D399?style=flat-square)](LICENSE)
 [![Zero Telemetry](https://img.shields.io/badge/Telemetry-Zero-0D9488?style=flat-square)](#privacy--zero-telemetry)
 [![VirusTotal Lite](https://img.shields.io/badge/VirusTotal%20Lite-0%2F65%20Clean-10B981?style=flat-square)](https://www.virustotal.com/gui/file/2fb20abe88624f9692d366e401e770f8aa2d8443099465574f073ba68c4c9b7f/detection)
@@ -16,7 +17,8 @@
 > **Install & Auto-Updates:**
 > - **Official F-Droid Repository (F-Droid / Droid-ify / Neo Store):** Open [lkeen553A.github.io/reroute](https://lkeen553A.github.io/reroute/) (1-tap add & QR code) or add `https://lkeen553A.github.io/reroute/fdroid/repo?fingerprint=B1787D166BA0336E9F8AEE727ABFBFAA60C0D399AC0AF4A86B314BD495B9D509`
 > - **Obtainium (1-Tap):** [Add Reroute to Obtainium](https://apps.obtainium.imranr.dev/redirect?r=obtainium%3A%2F%2Fapp%2F%7B%22id%22%3A%22dev.reroute.app%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Flkeen553A%2Freroute%22%2C%22author%22%3A%22lkeen553A%22%2C%22name%22%3A%22Reroute%22%7D)
-> - **Direct Signed APKs:** Grab **Lite (`687 KB`, universal, 0/65 VirusTotal clean)** or **Full (`13.4 MB`, arm64 w/ ONNX AI)** from [GitHub Releases](https://github.com/lkeen553A/reroute/releases/latest)
+> - **Direct Signed APKs:** Grab **Lite (`695 KB`, universal, 0/65 VirusTotal clean)** or **Full (`13.4 MB`, arm64 w/ ONNX AI)** from [GitHub Releases](https://github.com/lkeen553A/reroute/releases/latest)
+> - **Short Video Demos (YouTube):** [Power Button → Gemini & Circle to Search (0:19)](https://youtube.com/shorts/6UlZGGrBtgg) · [Push Fix & APK/XAPK Installer (0:17)](https://youtube.com/shorts/NRVV_QhZZv8)
 > - **Telegram Release Channel (English):** [@reroute_app](https://t.me/reroute_app)
 
 ---
@@ -69,7 +71,7 @@
 ### On-Device AI Photo Tools, Installer & Style Studio (Full Build)
 - **Offline AI Photo Eraser:** Remove objects or passers-by locally via ONNX Runtime (`LaMa`, `SlimSAM`, `YOLOX`, optional local diffusion refinement, and privacy blur).
 - **3× Photo Detail Upscaler:** Enhance small images completely offline.
-- **Reroute Installer:** Inspect signatures and permissions before installing `.apk`, `.xapk`, and `.apks` split bundles.
+- **Reroute Installer:** Default APK / XAPK / APKS / APKM package handler with `apksig` signature verification, tap-to-copy signer SHA-256 fingerprint, target SDK preview, 1-tap Shizuku installs, Android 14+ update ownership, and ColorOS/OriginOS fallback support.
 - **Offline Voice Recorder:** Local audio recording and notes.
 - **Style Studio:** Aurora/Lumi/Anime icon packs, Glass Home widgets, and custom `.ttf` UI font previews.
 

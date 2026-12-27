@@ -50,6 +50,9 @@ TON_ADDRESS = "UQAwqdt5W8oy3FT-A-domLM_t9jLWZ8bL4k-goU96YN9jkjw"
 EVM_ADDRESS = "0x9460531c2f00EDFc2B2E7efe623c418a981799Cc"
 SOL_ADDRESS = "FZixYHQiufosx13FZCY2tSxuLZhUYByXBEkRL2j4bAfb"
 TELEGRAM_URL = "https://t.me/reroute_app"
+YOUTUBE_URL = "https://www.youtube.com/@reroute_android"
+YT_SHORT_1 = "https://youtube.com/shorts/6UlZGGrBtgg"
+YT_SHORT_2 = "https://youtube.com/shorts/NRVV_QhZZv8"
 VT_LITE_URL = "https://www.virustotal.com/gui/file/2fb20abe88624f9692d366e401e770f8aa2d8443099465574f073ba68c4c9b7f/detection"
 VT_FULL_URL = "https://www.virustotal.com/gui/file/2b6c5869bff5377509b5df8ae2ac4759a6966466ef278b2a3521c1f981958577"
 
@@ -317,9 +320,38 @@ def render_landing_html(fp_upper: str, fp_colon: str, apks: list[dict]) -> str:
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Reroute — Official F-Droid Repository &amp; Releases</title>
-  <meta name="description" content="Official F-Droid repository and Obtainium hub for Reroute — free, open-source (MIT), no-root, zero-telemetry OriginOS &amp; ColorOS toolkit." />
+  <title>Reroute — OriginOS &amp; ColorOS Power Button Remapper, Push Fix &amp; F-Droid Repo</title>
+  <meta name="description" content="Free, MIT open-source, zero-telemetry Android 11+ utility for Vivo OriginOS and OPPO/OnePlus ColorOS. Remap the power button to Gemini/ChatGPT, trigger Circle to Search, fix delayed notifications via Shizuku, add live icon badges, and install APK/XAPK bundles without root." />
+  <meta name="keywords" content="Reroute, OriginOS power button Gemini, Vivo OriginOS delayed notifications fix, ColorOS remap power button, Circle to Search Chinese ROM, Shizuku push unlocker, XAPK APKS installer Android, F-Droid repo, no root" />
+  <link rel="canonical" href="https://lkeen553a.github.io/reroute/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://lkeen553a.github.io/reroute/" />
+  <meta property="og:title" content="Reroute — No-Root OriginOS &amp; ColorOS Toolkit (MIT Open Source)" />
+  <meta property="og:description" content="Remap power button to Gemini/ChatGPT, trigger Circle to Search, fix killed background notifications, add icon badges, and install APK/XAPK bundles without root." />
+  <meta property="og:image" content="https://lkeen553a.github.io/reroute/fdroid/repo/dev.reroute.app/en-US/featureGraphic.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Reroute — OriginOS &amp; ColorOS No-Root Toolkit" />
+  <meta name="twitter:description" content="Power button -> Gemini/ChatGPT, Circle to Search, Push Unlocker, Live Icon Badges &amp; APK/XAPK Installer. Free, MIT, zero telemetry." />
+  <meta name="twitter:image" content="https://lkeen553a.github.io/reroute/fdroid/repo/dev.reroute.app/en-US/featureGraphic.png" />
   <link rel="icon" type="image/png" href="assets/icon.png" />
+  <script type="application/ld+json">
+  {{
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Reroute",
+    "alternateName": "Reroute Lite",
+    "applicationCategory": "UtilitiesApplication",
+    "operatingSystem": "Android 11+",
+    "softwareVersion": "{ver}",
+    "license": "https://opensource.org/licenses/MIT",
+    "url": "https://lkeen553a.github.io/reroute/",
+    "downloadUrl": "{RELEASES_URL}",
+    "codeRepository": "{GITHUB_URL}",
+    "sameAs": ["{GITHUB_URL}", "{YOUTUBE_URL}", "{TELEGRAM_URL}"],
+    "offers": {{ "@type": "Offer", "price": "0", "priceCurrency": "USD" }},
+    "description": "Free, MIT open-source, zero-telemetry no-root Android utility for Chinese ROMs (Vivo/iQOO OriginOS, OPPO/OnePlus/Realme ColorOS) and standard Android devices."
+  }}
+  </script>
   <style>
     :root {{
       --bg: #080d10;
@@ -420,6 +452,7 @@ def render_landing_html(fp_upper: str, fp_colon: str, apks: list[dict]) -> str:
           <a class="btn btn-primary" href="{fdroid_deep}">Add to F-Droid / Droid-ify / Neo Store</a>
           <a class="btn btn-ghost" href="{obt_url}" target="_blank" rel="noopener">Add to Obtainium</a>
           <a class="btn btn-ghost" href="{GITHUB_URL}" target="_blank" rel="noopener">GitHub Source</a>
+          <a class="btn btn-ghost" href="{YOUTUBE_URL}" target="_blank" rel="noopener">YouTube Demos</a>
           <a class="btn btn-ghost" href="{TELEGRAM_URL}" target="_blank" rel="noopener">Telegram @reroute_app</a>
         </div>
 
@@ -456,6 +489,28 @@ def render_landing_html(fp_upper: str, fp_colon: str, apks: list[dict]) -> str:
           <a class="btn btn-ghost" href="{VT_FULL_URL}" target="_blank" rel="noopener">VirusTotal 67/68</a>
         </div>
         <code class="hash">SHA-256: {full_apk['sha256']}</code>
+      </div>
+    </div>
+
+    <div class="apks" style="margin-top: 20px;">
+      <div class="card">
+        <div class="card-head">
+          <span class="badge">YouTube Shorts · Live Demo</span>
+        </div>
+        <h3>Short Video Walkthroughs</h3>
+        <p>Watch Reroute running without root on a Vivo X300 Ultra (Chinese OriginOS):</p>
+        <div class="actions">
+          <a class="btn btn-ghost" href="{YT_SHORT_1}" target="_blank" rel="noopener">Power Hold → Gemini &amp; Circle to Search (0:19)</a>
+          <a class="btn btn-ghost" href="{YT_SHORT_2}" target="_blank" rel="noopener">Push Fix &amp; APK/XAPK Installer (0:17)</a>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head">
+          <span class="badge">OriginOS &amp; ColorOS FAQ</span>
+        </div>
+        <h3>Common Chinese ROM Fixes</h3>
+        <p style="margin-bottom: 8px;"><strong>Remap power button on Vivo OriginOS / OPPO ColorOS:</strong> Enable Reroute Accessibility Service once to redirect 0.5s hold to Gemini, ChatGPT, or Perplexity (double-hold keeps the stock power menu).</p>
+        <p style="margin-bottom: 0;"><strong>Fix delayed notifications (PEM / Athena):</strong> Use Push &amp; Permissions with Shizuku or the exported ADB script — zero root, reversible anytime.</p>
       </div>
     </div>
 
@@ -503,7 +558,7 @@ def render_landing_html(fp_upper: str, fp_colon: str, apks: list[dict]) -> str:
 
     <footer>
       APK Signing Certificate SHA-256: <code>b4:4f:8a:84:20:85:24:f4:b9:72:e7:b3:89:bb:fe:a0:f1:d6:6b:5e:e0:a1:c5:fd:2c:51:ee:84:c6:f2:24:7f</code><br />
-      <a href="{GITHUB_URL}">GitHub</a> · <a href="{RELEASES_URL}">Releases</a> · <a href="{TELEGRAM_URL}">Telegram @reroute_app</a> · <a href="{ISSUES_URL}">Issues</a> · <a href="{DONATE_URL}">Optional Support</a>
+      <a href="{GITHUB_URL}">GitHub</a> · <a href="{RELEASES_URL}">Releases</a> · <a href="{YOUTUBE_URL}">YouTube</a> · <a href="{TELEGRAM_URL}">Telegram @reroute_app</a> · <a href="{ISSUES_URL}">Issues</a> · <a href="#support">Optional Support</a>
     </footer>
   </div>
   <script>
@@ -763,6 +818,18 @@ def main() -> None:
 
     landing_html = render_landing_html(ks_info["fingerprint"], ks_info["fingerprint_colon"], apks)
     (out_dir / "index.html").write_text(landing_html, encoding="utf-8")
+    (out_dir / "robots.txt").write_text(
+        "User-agent: *\nAllow: /\nSitemap: https://lkeen553a.github.io/reroute/sitemap.xml\n",
+        encoding="utf-8",
+    )
+    lastmod = time.strftime("%Y-%m-%d", time.gmtime())
+    (out_dir / "sitemap.xml").write_text(
+        f'<?xml version="1.0" encoding="UTF-8"?>\n'
+        f'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        f'  <url><loc>https://lkeen553a.github.io/reroute/</loc><lastmod>{lastmod}</lastmod><changefreq>weekly</changefreq><priority>1.0</priority></url>\n'
+        f'</urlset>\n',
+        encoding="utf-8",
+    )
     (repo_dir / "index.html").write_text(
         '<!DOCTYPE html><html><head><meta http-equiv="refresh" content="0;url=../../" /></head><body><a href="../../">Reroute F-Droid Repository</a></body></html>\n',
         encoding="utf-8",
