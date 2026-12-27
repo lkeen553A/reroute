@@ -21,6 +21,7 @@ public interface IShizukuShellBridge extends IInterface {
 
     String installApk(ParcelFileDescriptor file) throws RemoteException;
     String installSet(ParcelFileDescriptor[] files) throws RemoteException;
+    String setDefaultInstaller(String packageName, String activityClass, boolean enable) throws RemoteException;
 
     void destroy() throws RemoteException;
 
@@ -28,6 +29,7 @@ public interface IShizukuShellBridge extends IInterface {
         static final int TRANSACTION_execShell = FIRST_CALL_TRANSACTION;
         static final int TRANSACTION_installApk = FIRST_CALL_TRANSACTION + 1;
         static final int TRANSACTION_installSet = FIRST_CALL_TRANSACTION + 2;
+        static final int TRANSACTION_setDefaultInstaller = FIRST_CALL_TRANSACTION + 3;
         static final int TRANSACTION_destroy = ShizukuApiConstants.USER_SERVICE_TRANSACTION_destroy;
 
         public Stub() {
@@ -62,6 +64,16 @@ public interface IShizukuShellBridge extends IInterface {
                 if (reply != null) {
                     reply.writeNoException();
                 }
+                return true;
+            }
+            if (code == TRANSACTION_setDefaultInstaller) {
+                data.enforceInterface(DESCRIPTOR);
+                String pkg = data.readString();
+                String cls = data.readString();
+                boolean enable = data.readInt() != 0;
+                String result = setDefaultInstaller(pkg, cls, enable);
+                reply.writeNoException();
+                reply.writeString(result);
                 return true;
             }
             if (code == TRANSACTION_installSet) {
@@ -158,6 +170,24 @@ public interface IShizukuShellBridge extends IInterface {
                     request.writeInterfaceToken(DESCRIPTOR);
                     file.writeToParcel(request, 0);
                     if (!remote.transact(TRANSACTION_installApk, request, reply, 0))
+                        throw new RemoteException("Shizuku service restart required");
+                    reply.readException();
+                    return reply.readString();
+                } finally {
+                    request.recycle();
+                    reply.recycle();
+                }
+            }
+
+            @Override public String setDefaultInstaller(String packageName, String activityClass, boolean enable)
+                    throws RemoteException {
+                Parcel request = Parcel.obtain(), reply = Parcel.obtain();
+                try {
+                    request.writeInterfaceToken(DESCRIPTOR);
+                    request.writeString(packageName);
+                    request.writeString(activityClass);
+                    request.writeInt(enable ? 1 : 0);
+                    if (!remote.transact(TRANSACTION_setDefaultInstaller, request, reply, 0))
                         throw new RemoteException("Shizuku service restart required");
                     reply.readException();
                     return reply.readString();

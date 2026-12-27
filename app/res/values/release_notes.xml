@@ -2,8 +2,8 @@
 <resources>
     <integer name="current_release_items">3</integer>
     <string-array name="release_notes">
-        <item>Reroute Installer improvements. Package preview now shows target SDK and a tap-to-copy APK signing certificate SHA-256 fingerprint, plus ColorOS / OPlus stock installer fallback support alongside Vivo and AOSP.</item>
-        <item>Optional crypto support in-app. Added 1-tap copy addresses for BTC, USDT (TRC20), TON, ETH/BSC (EVM), and Solana next to DonationAlerts inside Support Reroute. Still 100% free with zero paywalls or telemetry.</item>
-        <item>F-Droid FOSS build ready. Added a clean Gradle build flavor for F-Droid alongside standalone Full and Lite builds. Feedback and ROM reports welcome in Telegram @reroute_app.</item>
+        <item>1-tap Shizuku default installer lock. Reroute Installer can now register itself as your default APK, XAPK, APKS, and APKM handler directly via Shizuku (with 1-tap restore to stock), plus automatic detection of OriginOS priority=1 ROM locks.</item>
+        <item>Cleaner sideloading without OEM prompts. Added scheme-only INSTALL_PACKAGE and .apk.1 intent coverage, Android 14–17 low-target-SDK bypass via Shizuku, Download/ folder shortcut in the file picker, and a live Shizuku status banner.</item>
+        <item>Free &amp; independent MIT project. Zero ads, zero telemetry. Questions or ROM reports are always welcome in Telegram @reroute_app, and voluntary support (DonationAlerts or crypto) is available in Support Reroute.</item>
     </string-array>
 </resources>

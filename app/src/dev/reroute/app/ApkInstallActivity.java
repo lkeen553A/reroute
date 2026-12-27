@@ -32,7 +32,7 @@ public final class ApkInstallActivity extends ToolPage {
     private InstallerPackage current, permissionTarget;
     private volatile boolean closed;
     private volatile int session = -1;
-    private boolean busy, registered, handedOff, awaitingDefaultClear, consumedIncoming;
+    private boolean busy, registered, handedOff, awaitingDefaultClear, consumedIncoming, pendingDefaultLock;
     private int method;
     private static final String[] METHODS = {"Auto", "Shizuku", "Android"};
 
@@ -40,11 +40,16 @@ public final class ApkInstallActivity extends ToolPage {
         final InstallerPolicy.DefaultState state;
         final String packageName;
         final String label;
+        final boolean oemPriorityLocked;
+        final boolean bundlesDefault;
 
-        DefaultHandlerInfo(InstallerPolicy.DefaultState state, String packageName, String label) {
+        DefaultHandlerInfo(InstallerPolicy.DefaultState state, String packageName, String label,
+                           boolean oemPriorityLocked, boolean bundlesDefault) {
             this.state = state;
             this.packageName = packageName;
             this.label = label;
+            this.oemPriorityLocked = oemPriorityLocked;
+            this.bundlesDefault = bundlesDefault;
         }
     }
 
@@ -72,9 +77,16 @@ public final class ApkInstallActivity extends ToolPage {
     private final Shizuku.OnRequestPermissionResultListener permissionListener = (code, grant) -> {
         if (code != ShizukuHelper.SHIZUKU_REQ_CODE) return;
         runOnUiThread(() -> {
+            if (!alive()) return;
+            if (pendingDefaultLock) {
+                pendingDefaultLock = false;
+                if (grant == PackageManager.PERMISSION_GRANTED) applyDefaultInstallerViaShizuku(true);
+                else toast("Shizuku permission was denied.");
+                return;
+            }
             InstallerPackage selected = permissionTarget;
             permissionTarget = null;
-            if (selected == null || selected != current || !alive()) return;
+            if (selected == null || selected != current) return;
             waitForWork(false, "", COL_MUTED);
             if (grant == PackageManager.PERMISSION_GRANTED) runShizukuInstall(selected, method == 0);
             else message("Shizuku access was denied. You can still install via Android.", COL_AMBER);
@@ -173,6 +185,8 @@ public final class ApkInstallActivity extends ToolPage {
             String pkg = ri != null && ri.activityInfo != null ? ri.activityInfo.packageName : null;
             String act = ri != null && ri.activityInfo != null ? ri.activityInfo.name : null;
             InstallerPolicy.DefaultState state = InstallerPolicy.classifyDefaultHandler(getPackageName(), pkg, act);
+            boolean oemPriorityLocked = state == InstallerPolicy.DefaultState.OTHER_DEFAULT
+                    && ri != null && ri.priority > 0;
             String label = "System installer";
             if (ri != null && pkg != null && state == InstallerPolicy.DefaultState.OTHER_DEFAULT) {
                 try {
@@ -182,9 +196,18 @@ public final class ApkInstallActivity extends ToolPage {
                     label = pkg;
                 }
             }
-            return new DefaultHandlerInfo(state, pkg, label);
+            boolean bundlesDefault = false;
+            try {
+                Intent xapkProbe = new Intent(Intent.ACTION_VIEW);
+                xapkProbe.setDataAndType(UpdateFileProvider.getDefaultProbeUri(), "application/x-xapk");
+                xapkProbe.addCategory(Intent.CATEGORY_DEFAULT);
+                ResolveInfo rx = pm.resolveActivity(xapkProbe, PackageManager.MATCH_DEFAULT_ONLY);
+                bundlesDefault = rx != null && rx.activityInfo != null
+                        && getPackageName().equals(rx.activityInfo.packageName);
+            } catch (RuntimeException ignored) {}
+            return new DefaultHandlerInfo(state, pkg, label, oemPriorityLocked, bundlesDefault);
         } catch (RuntimeException e) {
-            return new DefaultHandlerInfo(InstallerPolicy.DefaultState.CHOOSER, null, "System installer");
+            return new DefaultHandlerInfo(InstallerPolicy.DefaultState.CHOOSER, null, "System installer", false, false);
         }
     }
 
@@ -195,6 +218,11 @@ public final class ApkInstallActivity extends ToolPage {
     private void refreshDefaultInstallerBanner(DefaultHandlerInfo info) {
         if (defaultBannerHost == null) return;
         defaultBannerHost.removeAllViews();
+        ShizukuHelper.State shizukuState = ShizukuHelper.getState(this);
+        boolean shizukuReady = shizukuState == ShizukuHelper.State.READY;
+        boolean shizukuNeedsPerm = shizukuState == ShizukuHelper.State.NO_PERMISSION;
+        boolean shizukuInstalled = shizukuState != ShizukuHelper.State.NOT_INSTALLED;
+
         if (info.state == InstallerPolicy.DefaultState.IS_DEFAULT) {
             LinearLayout pill = cardIn(defaultBannerHost);
             GradientDrawable bg = new GradientDrawable();
@@ -203,7 +231,59 @@ public final class ApkInstallActivity extends ToolPage {
             bg.setCornerRadius(dp(16));
             pill.setBackground(bg);
             pill.setPadding(dp(14), dp(10), dp(14), dp(10));
-            text(pill, "✓  Default APK installer on this device", 13, MINT, true);
+            text(pill, "✓  Default APK & bundle installer on this device", 13, MINT, true);
+            if (shizukuReady) {
+                text(pill, "Shizuku active · 1-tap installs with zero OEM security checks.", 12, PALE, false);
+                TextView restoreBtn = actionIn(pill, "Restore stock installer", () -> applyDefaultInstallerViaShizuku(false));
+                restoreBtn.setGravity(Gravity.CENTER);
+            } else if (shizukuInstalled) {
+                text(pill, "Shizuku is stopped · start Shizuku to install in 1 tap without OEM checks.", 12, COL_AMBER, false);
+                TextView openShizuku = actionIn(pill, "Open Shizuku  ↗", this::openShizukuApp);
+                openShizuku.setGravity(Gravity.CENTER);
+            }
+            return;
+        }
+
+        if (info.oemPriorityLocked) {
+            LinearLayout banner = cardIn(defaultBannerHost);
+            GradientDrawable bg = new GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                    new int[]{0xff132723, 0xff0d1519});
+            bg.setCornerRadius(dp(18));
+            bg.setStroke(dp(1), 0xff2c6354);
+            banner.setBackground(bg);
+            banner.setPadding(dp(16), dp(14), dp(16), dp(14));
+
+            if (shizukuReady) {
+                text(banner, "✓  Shizuku direct install active (zero OEM checks)", 14, MINT, true);
+                String note = info.bundlesDefault
+                        ? "XAPK / APKS / APKM bundles open directly here. This ROM locks raw .apk taps to its system priority=1 installer without Root/Device Owner — use Share → Reroute Installer or Choose file here to skip all OEM security checks."
+                        : "This ROM locks raw .apk taps to its system priority=1 installer without Root/Device Owner. Lock XAPK/APKS/APKM bundles below, and use Share → Reroute Installer or Choose file here to skip all OEM security checks.";
+                text(banner, note, 12, PALE, false);
+                if (!info.bundlesDefault) {
+                    TextView lockBundles = primaryActionIn(banner, "Set default for XAPK / APKS / APKM (Shizuku)",
+                            () -> triggerShizukuDefaultLock(true));
+                    lockBundles.setGravity(Gravity.CENTER);
+                } else {
+                    TextView restoreBtn = actionIn(banner, "Reset bundle defaults",
+                            () -> applyDefaultInstallerViaShizuku(false));
+                    restoreBtn.setGravity(Gravity.CENTER);
+                }
+            } else if (shizukuNeedsPerm) {
+                text(banner, "Enable zero-check installs via Shizuku", 15, Color.WHITE, true);
+                text(banner, "Grant Shizuku access so Reroute Installer installs APK/XAPK/APKS/APKM directly in 1 tap without OEM security checks.",
+                        13, PALE, false);
+                TextView permBtn = primaryActionIn(banner, "Grant Shizuku access",
+                        () -> triggerShizukuDefaultLock(true));
+                permBtn.setGravity(Gravity.CENTER);
+            } else {
+                text(banner, "Start Shizuku for zero-check installs", 15, Color.WHITE, true);
+                text(banner, "This ROM locks raw .apk taps to " + info.label + " (priority=1). Start Shizuku and open files via Share → Reroute Installer or Choose file here to install in 1 tap without OEM security prompts.",
+                        13, PALE, false);
+                if (shizukuInstalled) {
+                    TextView shzBtn = primaryActionIn(banner, "Open Shizuku  ↗", this::openShizukuApp);
+                    shzBtn.setGravity(Gravity.CENTER);
+                }
+            }
             return;
         }
 
@@ -215,23 +295,83 @@ public final class ApkInstallActivity extends ToolPage {
         banner.setBackground(bg);
         banner.setPadding(dp(16), dp(14), dp(16), dp(14));
 
-        if (info.state == InstallerPolicy.DefaultState.CHOOSER) {
+        if (shizukuReady || shizukuNeedsPerm) {
+            text(banner, "Replace " + info.label + " as default", 15, Color.WHITE, true);
+            text(banner, "Lock Reroute Installer as the default APK & bundle handler via Shizuku so files from Telegram, Chrome, and Files open straight here without stock OEM checks.",
+                    13, PALE, false);
+            TextView lockBtn = primaryActionIn(banner,
+                    shizukuReady ? "Set as default now (Shizuku)" : "Grant Shizuku & set as default",
+                    () -> triggerShizukuDefaultLock(true));
+            lockBtn.setGravity(Gravity.CENTER);
+            TextView manualBtn = actionIn(banner, "Manual system settings  ↗",
+                    () -> {
+                        if (info.state == InstallerPolicy.DefaultState.CHOOSER) launchDefaultChooserProbe();
+                        else openStockInstallerDefaults(info);
+                    });
+            manualBtn.setGravity(Gravity.CENTER);
+        } else if (info.state == InstallerPolicy.DefaultState.CHOOSER) {
             text(banner, "Set Reroute Installer as default", 15, Color.WHITE, true);
             text(banner, "Tap below and choose Reroute Installer → Always so APK, XAPK, APKS, and APKM files open directly here instead of the stock installer.",
                     13, PALE, false);
             TextView btn = primaryActionIn(banner, "Set as default now", this::launchDefaultChooserProbe);
             btn.setGravity(Gravity.CENTER);
+            if (shizukuInstalled) {
+                TextView shzBtn = actionIn(banner, "Open Shizuku (for zero-prompt installs)  ↗", this::openShizukuApp);
+                shzBtn.setGravity(Gravity.CENTER);
+            }
         } else {
             text(banner, "Replace " + info.label + " as default", 15, Color.WHITE, true);
-            text(banner, "APK files currently open in " + info.label + ". Clear its defaults once, then pick Reroute Installer → Always.",
+            text(banner, "APK files currently open in " + info.label + ". Start Shizuku to replace it in 1 tap, or clear its defaults manually in Settings.",
                     13, PALE, false);
-            TextView clearBtn = primaryActionIn(banner, "1. Clear " + info.label + " defaults  ↗",
+            if (shizukuInstalled) {
+                TextView shzBtn = primaryActionIn(banner, "Start Shizuku to replace in 1 tap  ↗", this::openShizukuApp);
+                shzBtn.setGravity(Gravity.CENTER);
+            }
+            TextView clearBtn = actionIn(banner, "Manual: Clear " + info.label + " defaults  ↗",
                     () -> openStockInstallerDefaults(info));
             clearBtn.setGravity(Gravity.CENTER);
-            TextView pickBtn = actionIn(banner, "2. Choose Reroute Installer → Always",
-                    this::launchDefaultChooserProbe);
-            pickBtn.setGravity(Gravity.CENTER);
         }
+    }
+
+    private void openShizukuApp() {
+        Intent launch = getPackageManager().getLaunchIntentForPackage("moe.shizuku.privileged.api");
+        if (launch != null && open(launch)) return;
+        toast("Install or open Shizuku, then return to Reroute Installer.");
+    }
+
+    private void triggerShizukuDefaultLock(boolean enable) {
+        if (busy) return;
+        ShizukuHelper.State st = ShizukuHelper.getState(this);
+        if (st == ShizukuHelper.State.NO_PERMISSION) {
+            pendingDefaultLock = enable;
+            ShizukuHelper.requestPermission(ShizukuHelper.SHIZUKU_REQ_CODE);
+            return;
+        }
+        applyDefaultInstallerViaShizuku(enable);
+    }
+
+    private void applyDefaultInstallerViaShizuku(boolean enable) {
+        if (busy) return;
+        waitForWork(true, enable ? "Setting Reroute Installer as default…" : "Restoring stock installer…", COL_MUTED);
+        new Thread(() -> {
+            String err = ShizukuHelper.setDefaultInstallerViaShizuku(getApplicationContext(), enable);
+            runOnUiThread(() -> {
+                if (!alive()) return;
+                waitForWork(false, "", COL_MUTED);
+                DefaultHandlerInfo updated = inspectDefaultHandler();
+                refreshDefaultInstallerBanner(updated);
+                if (err.isEmpty()) {
+                    toast(enable ? "Reroute Installer is now your default APK & bundle installer!"
+                            : "Stock system installer restored.");
+                } else if (err.startsWith("OEM_PRIORITY_LOCKED_BUNDLES_OK:")) {
+                    toast("XAPK / APKS / APKM locked to Reroute Installer!");
+                } else if (err.startsWith("OEM_PRIORITY_LOCKED:")) {
+                    message("This ROM locks raw .apk to its priority=1 system installer (needs Root/Device Owner). Use Share → Reroute Installer or Choose file here for zero-check Shizuku installs.", COL_AMBER);
+                } else {
+                    message("Could not lock default via Shizuku: " + err, COL_AMBER);
+                }
+            });
+        }, "RerouteDefaultInstaller").start();
     }
 
     private void maybePromptDefaultInstallerOnFirstOpen() {
@@ -239,17 +379,26 @@ public final class ApkInstallActivity extends ToolPage {
         SharedPreferences prefs = getSharedPreferences(PREFS, MODE_PRIVATE);
         if (prefs.getBoolean(KEY_DEFAULT_PROMPTED, false)) return;
         DefaultHandlerInfo info = inspectDefaultHandler();
-        if (info.state == InstallerPolicy.DefaultState.IS_DEFAULT) {
+        if (info.state == InstallerPolicy.DefaultState.IS_DEFAULT
+                || (info.oemPriorityLocked && info.bundlesDefault)) {
             prefs.edit().putBoolean(KEY_DEFAULT_PROMPTED, true).apply();
             return;
         }
         prefs.edit().putBoolean(KEY_DEFAULT_PROMPTED, true).apply();
-        String msg = info.state == InstallerPolicy.DefaultState.CHOOSER
+        ShizukuHelper.State st = ShizukuHelper.getState(this);
+        boolean canUseShizuku = st == ShizukuHelper.State.READY || st == ShizukuHelper.State.NO_PERMISSION;
+        String msg = info.oemPriorityLocked && canUseShizuku
+                ? "This ROM locks raw .apk taps to its system priority=1 installer without Root/Device Owner.\n\nSet Reroute Installer as default for XAPK / APKS / APKM bundles via Shizuku? For .apk files, use Share → Reroute Installer or Choose file here for zero-check Shizuku installs."
+                : canUseShizuku
+                ? "Lock Reroute Installer as your default APK/XAPK/APKS/APKM installer via Shizuku?\n\nFiles from Telegram, Chrome, and File Managers will open straight here with zero stock OEM checks. You can restore the stock installer anytime."
+                : info.state == InstallerPolicy.DefaultState.CHOOSER
                 ? "Would you like to set Reroute Installer as your phone's default APK/XAPK/APKS/APKM installer?\n\nIn the next dialog, select Reroute Installer → Always."
-                : "Your phone currently opens APK files with " + info.label + ".\n\nTo make Reroute Installer your default:\n1. Tap \"Set as default\" to open " + info.label + " settings.\n2. Tap Open by default → Clear defaults.\n3. Return here and select Reroute Installer → Always.";
-        createDarkDialog("Use Reroute Installer by default?", msg, null, "Set as default", () -> {
+                : "Your phone currently opens APK files with " + info.label + ".\n\nStart Shizuku to replace it in 1 tap (or use Share → Reroute Installer on priority-locked ROMs).";
+        createDarkDialog("Use Reroute Installer by default?", msg, null,
+                canUseShizuku ? "Set via Shizuku" : "Set as default", () -> {
             if (!alive()) return;
-            if (info.state == InstallerPolicy.DefaultState.CHOOSER) launchDefaultChooserProbe();
+            if (canUseShizuku) triggerShizukuDefaultLock(true);
+            else if (info.state == InstallerPolicy.DefaultState.CHOOSER) launchDefaultChooserProbe();
             else openStockInstallerDefaults(info);
         }, "Not now").show();
     }
@@ -457,9 +606,11 @@ public final class ApkInstallActivity extends ToolPage {
         } else if (method == 2) {
             methodHint.setText("Uses Android's PackageInstaller session with update ownership requested on Android 14+.");
         } else if (ShizukuHelper.getState(this) == ShizukuHelper.State.READY) {
-            methodHint.setText("Shizuku is ready — tapping Install/Update installs directly in one tap.");
+            methodHint.setText("Shizuku is ready — tapping Install/Update installs directly in 1 tap with zero OEM security checks.");
         } else if (directUpdate(p)) {
             methodHint.setText("Eligible for direct update without an extra Android confirmation dialog.");
+        } else if (ShizukuHelper.isShizukuInstalled(this)) {
+            methodHint.setText("Shizuku is currently stopped — Android/OEM dialog will open. Start Shizuku for 1-tap installs without Vivo/OEM checks.");
         } else {
             methodHint.setText("Uses Shizuku automatically when running; otherwise uses Android's PackageInstaller.");
         }
@@ -525,6 +676,10 @@ public final class ApkInstallActivity extends ToolPage {
     private void openPicker() {
         if (busy) return;
         Intent picker = new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*");
+        try {
+            picker.putExtra(android.provider.DocumentsContract.EXTRA_INITIAL_URI,
+                    Uri.parse("content://com.android.externalstorage.documents/document/primary%3ADownload"));
+        } catch (RuntimeException ignored) {}
         try { startActivityForResult(picker, PICK); }
         catch (RuntimeException unavailable) {
             try { startActivityForResult(picker.setAction(Intent.ACTION_GET_CONTENT), PICK); }

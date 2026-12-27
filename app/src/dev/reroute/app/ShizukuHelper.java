@@ -357,6 +357,26 @@ public class ShizukuHelper {
         }
     }
 
+    /**
+     * Locks or releases Reroute Installer as the device's default APK handler via Shizuku.
+     * Returns "" on verified success, or an error/diagnostic string.
+     */
+    static String setDefaultInstallerViaShizuku(Context ctx, boolean enable) {
+        if (ctx == null) return "Invalid context.";
+        if (!isBinderAlive()) waitForBinderSync(ctx, 1600L);
+        if (!isBinderAlive()) return "Shizuku service is not running.";
+        if (!hasPermission()) return "Shizuku permission is not granted for Reroute.";
+        IShizukuShellBridge service = acquireUserServiceBridge(ctx);
+        if (service == null) return "Could not connect to Shizuku UserService.";
+        try {
+            String res = service.setDefaultInstaller(ctx.getPackageName(), ApkInstallActivity.class.getName(), enable);
+            return res == null ? "" : res;
+        } catch (android.os.RemoteException dead) {
+            boundBridge = null;
+            return "Lost connection to Shizuku. Try again after reopening Shizuku.";
+        }
+    }
+
     /** Pure-JVM decoder for Android PackageManager / PackageInstaller errors into readable Russian. */
     public static String formatInstallErrorRu(String raw) {
         if (raw == null || raw.trim().isEmpty()) return "Android rejected the installation";

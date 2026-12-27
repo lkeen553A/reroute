@@ -1,12 +1,12 @@
 {
-  "revision": 2026122703,
+  "revision": 2026122704,
   "items": [
     {
       "date": "2026-12-27",
       "action": "telegram",
       "en": [
-        "v1.0.4: Signer SHA-256 in Installer + ColorOS fallback",
-        "Reroute Installer now shows target SDK and a tap-to-copy signing certificate SHA-256 fingerprint before you install any APK or XAPK, and adds ColorOS/OPlus fallback support. Questions or ROM reports? Join @reroute_app on Telegram."
+        "v1.0.5: 1-tap Shizuku default installer + OriginOS handling",
+        "Reroute Installer now locks itself as your default APK/XAPK/APKS/APKM installer in 1 tap via Shizuku on standard ROMs, locks XAPK/APKS/APKM bundles on OriginOS priority=1 ROMs, bypasses low-target-SDK blocks via Shizuku, and opens the file picker straight to Downloads. Feedback & updates: @reroute_app."
       ]
     },
     {
@@ -14,15 +14,15 @@
       "action": "support",
       "en": [
         "Optional crypto & DonationAlerts support",
-        "Reroute stays 100% free (MIT, no ads, no telemetry). By request from users outside CIS, Support Reroute now includes 1-tap copy addresses for BTC, USDT TRC20, TON, ETH/BSC, and Solana alongside DonationAlerts (heart icon in the header or System tab)."
+        "Reroute stays 100% free (MIT, no ads, no telemetry). Support Reroute now includes 1-tap copy addresses for BTC, USDT TRC20, TON, ETH/BSC, and Solana alongside DonationAlerts (heart icon in the header or System tab)."
       ]
     },
     {
       "date": "2026-12-27",
       "action": "guide",
       "en": [
-        "Reroute Installer as your default APK handler",
-        "Open Tools -> Reroute Installer to set it as your default APK/XAPK/APKS/APKM handler, install in 1 tap via Shizuku on OriginOS, and avoid reinstall loops from Recents."
+        "Signer SHA-256 & ColorOS installer fallback",
+        "Reroute Installer previews target SDK and a tap-to-copy APK signing certificate SHA-256 fingerprint before install, and supports ColorOS/OPlus fallback alongside Vivo and AOSP."
       ]
     },
     {

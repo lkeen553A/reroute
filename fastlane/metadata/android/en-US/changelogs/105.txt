@@ -1,0 +1,2 @@
+- Reroute Installer: 1-tap Shizuku default installer lock (APK/XAPK/APKS/APKM) with 1-tap restore and automatic detection of OriginOS priority=1 ROM locks.
+- Sideloading: added scheme-only INSTALL_PACKAGE and .apk.1 filters, Shizuku low-target-SDK bypass on Android 14+, Download/ picker shortcut, and live Shizuku status banner.
