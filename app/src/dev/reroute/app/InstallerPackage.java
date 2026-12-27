@@ -6,13 +6,14 @@ import android.graphics.drawable.Drawable;
 import android.os.Build;
 import com.android.apksig.ApkVerifier;
 import java.io.*;
+import java.security.MessageDigest;
 import java.util.*;
 
 /** Read identity from the APKs Android parsed, never from an archive's JSON or filename. */
 final class InstallerPackage {
     final InstallerArchive archive;
     final PackageInfo info, installed;
-    final String name, version, previous, blocked;
+    final String name, version, previous, blocked, signerSha256;
     final Drawable icon;
     final List<String> permissions = new ArrayList<>();
     final int added;
@@ -34,6 +35,7 @@ final class InstallerPackage {
         }
         Set<Signature> expected = new HashSet<>(Arrays.asList(info.signingInfo.getApkContentsSigners()));
         for (File file : files) verifyPart(file, expected);
+        signerSha256 = sha256Hex(info.signingInfo.getApkContentsSigners()[0].toByteArray());
         ApplicationInfo app = info.applicationInfo;
         if (files.length == 1) app.sourceDir = app.publicSourceDir = files[0].getPath();
         else {
@@ -119,6 +121,21 @@ final class InstallerPackage {
     private static String version(PackageInfo p) {
         return p.versionName == null ? Long.toString(p.getLongVersionCode())
                 : clean(p.versionName) + " (" + p.getLongVersionCode() + ")";
+    }
+
+    private static String sha256Hex(byte[] raw) {
+        if (raw == null || raw.length == 0) return "";
+        try {
+            byte[] dig = MessageDigest.getInstance("SHA-256").digest(raw);
+            StringBuilder sb = new StringBuilder(dig.length * 3);
+            for (int i = 0; i < dig.length; i++) {
+                if (i > 0) sb.append(':');
+                sb.append(String.format(Locale.US, "%02x", dig[i] & 0xff));
+            }
+            return sb.toString();
+        } catch (Exception ignored) {
+            return "";
+        }
     }
 
     private static String clean(String s) {

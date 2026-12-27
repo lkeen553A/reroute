@@ -1,28 +1,28 @@
 {
-  "revision": 2026122702,
+  "revision": 2026122703,
   "items": [
     {
       "date": "2026-12-27",
       "action": "telegram",
       "en": [
-        "Reroute Installer v1.0.3: Default APK Handler",
-        "Set Reroute Installer as your default APK/XAPK/APKS/APKM installer right from the app, install in 1 tap via Shizuku on OriginOS, and say goodbye to Recents reinstall loops. Questions or ROM feedback? Join @reroute_app on Telegram."
+        "v1.0.4: Signer SHA-256 in Installer + ColorOS fallback",
+        "Reroute Installer now shows target SDK and a tap-to-copy signing certificate SHA-256 fingerprint before you install any APK or XAPK, and adds ColorOS/OPlus fallback support. Questions or ROM reports? Join @reroute_app on Telegram."
       ]
     },
     {
       "date": "2026-12-27",
       "action": "support",
       "en": [
-        "Independent, 100% free — optional support",
-        "Reroute is an early-stage independent open-source (MIT) project with zero telemetry, no ads, and no paywalls — every feature stays free for everyone. If it makes your phone nicer to use and you'd like to help keep development moving forward, optional voluntary support via DonationAlerts is always warmly appreciated (also available via the heart icon in the header or System → Support development)."
+        "Optional crypto & DonationAlerts support",
+        "Reroute stays 100% free (MIT, no ads, no telemetry). By request from users outside CIS, Support Reroute now includes 1-tap copy addresses for BTC, USDT TRC20, TON, ETH/BSC, and Solana alongside DonationAlerts (heart icon in the header or System tab)."
       ]
     },
     {
-      "date": "2026-12-26",
+      "date": "2026-12-27",
       "action": "guide",
       "en": [
-        "Your permissions stay in your hands",
-        "Open System → Privacy & permissions to review or change any grant. In Shizuku setup, pick only the actions you want and confirm the list before anything runs."
+        "Reroute Installer as your default APK handler",
+        "Open Tools -> Reroute Installer to set it as your default APK/XAPK/APKS/APKM handler, install in 1 tap via Shizuku on OriginOS, and avoid reinstall loops from Recents."
       ]
     },
     {
@@ -30,7 +30,7 @@
       "action": "guide",
       "en": [
         "ServiceGuard watches the gesture service",
-        "Open System → Background activity → ServiceGuard and enable Watch for switch changes. If OEM battery management disables Accessibility, you get one quiet alert linking straight to Android Accessibility."
+        "Open System -> Background activity -> ServiceGuard and enable Watch for switch changes. If OEM battery management disables Accessibility, you get one quiet alert linking straight to Android Accessibility."
       ]
     },
     {
@@ -38,7 +38,7 @@
       "action": "gestures",
       "en": [
         "Voice input in Gemini & ChatGPT",
-        "Set the power-button hold to Gemini with microphone or ChatGPT Voice. If the overlay opens slowly on your ROM, tune timing in milliseconds under Gestures → Assistant timing."
+        "Set the power-button hold to Gemini with microphone or ChatGPT Voice. If the overlay opens slowly on your ROM, tune timing in milliseconds under Gestures -> Assistant timing."
       ]
     },
     {

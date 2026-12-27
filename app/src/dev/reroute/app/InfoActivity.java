@@ -6430,7 +6430,8 @@ public class InfoActivity extends Activity {
         TextView tvOtaCommunity = new TextView(this);
         tvOtaCommunity.setText(
                 "• Questions, ROM feedback & release updates on our English Telegram channel: https://t.me/reroute_app\n\n"
-                + "• 100% Free & Independent Open-Source Project: Reroute is still an early-stage independent MIT project with zero telemetry, no ads, and no paywalls — every feature stays free for everyone. If it saves you time on your phone and you'd like to help support ongoing development, voluntary donations via DonationAlerts are always warmly appreciated (never required): https://www.donationalerts.com/r/reroute_app"
+                + "• 100% Free & Independent Open-Source Project: Reroute is still an early-stage independent MIT project with zero telemetry, no ads, and no paywalls — every feature stays free for everyone. If it saves you time on your phone and you'd like to help support ongoing development, voluntary donations via DonationAlerts are always warmly appreciated (never required): https://www.donationalerts.com/r/reroute_app\n\n"
+                + "• Direct crypto (BTC, USDT TRC20, TON, ETH/BSC, SOL): https://lkeen553a.github.io/reroute/#support"
         );
         tvOtaCommunity.setTextSize(12f);
         tvOtaCommunity.setLineSpacing(dpInt(2), 1f);

@@ -2,8 +2,8 @@
 <resources>
     <integer name="current_release_items">3</integer>
     <string-array name="release_notes">
-        <item>Upgraded Reroute Installer (Default APK Handler). Set Reroute Installer as your phone\'s default APK/XAPK/APKS/APKM installer with a built-in guided switcher, 1-tap Shizuku installs on OriginOS, Android 14+ update ownership, and no more reinstall loops from Recents.</item>
-        <item>Questions, tips &amp; release updates on Telegram. Join @reroute_app for the fastest update announcements, ROM compatibility tips, or if you ever need a hand with setup.</item>
-        <item>100% free, independent open-source project. Reroute is still young and has no paywalls, ads, or telemetry — if it helps you out and you would like to support ongoing work, optional voluntary donations via DonationAlerts (heart icon in the header or System tab) are always warmly appreciated.</item>
+        <item>Reroute Installer improvements. Package preview now shows target SDK and a tap-to-copy APK signing certificate SHA-256 fingerprint, plus ColorOS / OPlus stock installer fallback support alongside Vivo and AOSP.</item>
+        <item>Optional crypto support in-app. Added 1-tap copy addresses for BTC, USDT (TRC20), TON, ETH/BSC (EVM), and Solana next to DonationAlerts inside Support Reroute. Still 100% free with zero paywalls or telemetry.</item>
+        <item>F-Droid FOSS build ready. Added a clean Gradle build flavor for F-Droid alongside standalone Full and Lite builds. Feedback and ROM reports welcome in Telegram @reroute_app.</item>
     </string-array>
 </resources>

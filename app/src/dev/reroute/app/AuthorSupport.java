@@ -199,6 +199,8 @@ final class AuthorSupport {
             ClipboardManager cm = (ClipboardManager) activity.getSystemService(Context.CLIPBOARD_SERVICE);
             if (cm != null) {
                 cm.setPrimaryClip(ClipData.newPlainText(label, cleanAddr));
+                copyBadge.setText("Copied ✓");
+                copyBadge.postDelayed(() -> copyBadge.setText("Copy"), 1600L);
                 Toast.makeText(activity, label + " · " + activity.getString(R.string.author_support_crypto_copied),
                         Toast.LENGTH_SHORT).show();
             }

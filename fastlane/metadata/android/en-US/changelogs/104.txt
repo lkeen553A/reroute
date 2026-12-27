@@ -1,0 +1,3 @@
+- Reroute Installer: display target SDK and tap-to-copy APK signer SHA-256 fingerprint on the preview card, plus ColorOS/OPlus fallback support.
+- Support dialog: added 1-tap copy buttons for BTC, USDT (TRC20), TON, ETH/BSC (EVM), and Solana alongside DonationAlerts.
+- Synced Gradle fdroid/lite flavor to v1.0.4 (104).

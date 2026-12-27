@@ -363,10 +363,28 @@ public final class ApkInstallActivity extends ToolPage {
         version.setPadding(0, dp(12), 0, dp(4));
         String size = a.bytes < 1048576L ? Math.max(1, a.bytes / 1024) + " KB"
                 : String.format(Locale.getDefault(), "%.1f MB", a.bytes / 1048576d);
-        text(box, size + "   ·   APKs in bundle: " + a.files.length + "   ·   API " + p.info.applicationInfo.minSdkVersion + "+", 13, PALE, false);
+        int minSdk = p.info.applicationInfo.minSdkVersion;
+        int targetSdk = p.info.applicationInfo.targetSdkVersion;
+        String sdkMeta = targetSdk > 0 ? ("API " + minSdk + "+ · target " + targetSdk) : ("API " + minSdk + "+");
+        text(box, size + "   ·   APKs: " + a.files.length + "   ·   " + sdkMeta, 13, PALE, false);
         if (a.skipped > 0) text(box, "Skipped splits for other devices: " + a.skipped, 13, COL_MUTED, false);
         if (p.blocked == null) text(box, hasInstalled ? "Signature matches installed version"
                 : a.files.length > 1 ? "All split signatures verified" : "APK signature verified", 13, MINT, false);
+        if (p.signerSha256 != null && !p.signerSha256.isEmpty()) {
+            String shortFp = p.signerSha256.length() > 26
+                    ? p.signerSha256.substring(0, 17) + "…" + p.signerSha256.substring(p.signerSha256.length() - 8)
+                    : p.signerSha256;
+            TextView fpRow = actionIn(box, "Signer SHA-256   " + shortFp + "   Copy", () -> {
+                android.content.ClipboardManager cm =
+                        (android.content.ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+                if (cm != null) {
+                    cm.setPrimaryClip(android.content.ClipData.newPlainText("APK Signer SHA-256", p.signerSha256));
+                    toast("Signer SHA-256 copied to clipboard");
+                }
+            });
+            fpRow.setTextSize(12f);
+            fpRow.setTypeface(AppTypography.monoSemiBold(this));
+        }
         String permissions = "Permissions   " + p.permissions.size() + (p.added == 0 ? "" : "   ·   new " + p.added);
         if (p.permissions.isEmpty()) text(box, "No permissions requested", 14, PALE, false);
         else actionIn(box, permissions + "    ›", () -> showPermissions(p));
@@ -685,6 +703,7 @@ public final class ApkInstallActivity extends ToolPage {
             String name = r.activityInfo.packageName;
             if (!name.equals("com.android.packageinstaller") && !name.equals("com.google.android.packageinstaller")
                     && !name.equals("com.vivo.packageinstaller") && !name.equals("com.miui.global.packageinstaller")
+                    && !name.equals("com.oplus.appdetail") && !name.equals("com.coloros.appdetail")
                     && !name.equals("com.bbk.appstore")) continue;
             if (open(view.setClassName(name, r.activityInfo.name))) { handedOff = true; return; }
         }
