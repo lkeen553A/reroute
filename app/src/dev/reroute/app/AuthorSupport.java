@@ -3,6 +3,9 @@ package dev.reroute.app;
 import android.app.Activity;
 import android.app.Dialog;
 import android.content.ActivityNotFoundException;
+import android.content.ClipData;
+import android.content.ClipboardManager;
+import android.content.Context;
 import android.content.Intent;
 import android.content.res.Resources;
 import android.graphics.Color;
@@ -126,9 +129,84 @@ final class AuthorSupport {
         host.addView(terms);
 
         String donation = donationUrl(activity);
-        if (donation.isEmpty()) return;
-        addMethod(activity, host, dp, "DonationAlerts",
-                text.getString(R.string.author_support_donationalerts_methods), donation);
+        if (!donation.isEmpty()) {
+            addMethod(activity, host, dp, "DonationAlerts",
+                    text.getString(R.string.author_support_donationalerts_methods), donation);
+        }
+
+        addCryptoCopyRow(activity, host, dp, "Bitcoin (BTC)",
+                text.getString(R.string.author_support_crypto_btc));
+        addCryptoCopyRow(activity, host, dp, "USDT (TRC20 · TRON)",
+                text.getString(R.string.author_support_crypto_tron));
+        addCryptoCopyRow(activity, host, dp, "TON (Toncoin / USDT-TON)",
+                text.getString(R.string.author_support_crypto_ton));
+        addCryptoCopyRow(activity, host, dp, "ETH / BNB / USDT (EVM)",
+                text.getString(R.string.author_support_crypto_evm));
+        addCryptoCopyRow(activity, host, dp, "Solana (SOL / USDC)",
+                text.getString(R.string.author_support_crypto_sol));
+    }
+
+    private static void addCryptoCopyRow(Activity activity, LinearLayout host, float dp,
+                                         String label, String address) {
+        if (address == null || address.trim().isEmpty()) return;
+        final String cleanAddr = address.trim();
+        LinearLayout row = new LinearLayout(activity);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setPadding(px(dp, 14), px(dp, 10), px(dp, 14), px(dp, 10));
+        GradientDrawable bg = new GradientDrawable();
+        bg.setColor(0xFF10171C);
+        bg.setStroke(Math.max(1, Math.round(dp * .75f)), 0x26FFFFFF);
+        bg.setCornerRadius(px(dp, 14));
+        row.setBackground(bg);
+
+        LinearLayout labels = new LinearLayout(activity);
+        labels.setOrientation(LinearLayout.VERTICAL);
+        TextView title = new TextView(activity);
+        AppTypography.applyButtonLabel(title, 13.5f);
+        title.setTextColor(0xFFF3F6F8);
+        title.setText(label);
+        labels.addView(title);
+
+        TextView subtitle = new TextView(activity);
+        AppTypography.applyCaption(subtitle);
+        subtitle.setTypeface(AppTypography.monoSemiBold(activity));
+        subtitle.setTextColor(EliteUiComponents.COL_SECONDARY);
+        subtitle.setText(cleanAddr);
+        subtitle.setSingleLine(true);
+        subtitle.setEllipsize(android.text.TextUtils.TruncateAt.MIDDLE);
+        subtitle.setPadding(0, px(dp, 2), px(dp, 8), 0);
+        labels.addView(subtitle);
+        row.addView(labels, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
+
+        TextView copyBadge = new TextView(activity);
+        copyBadge.setText("Copy");
+        copyBadge.setTextSize(12f);
+        copyBadge.setTypeface(AppTypography.medium(activity));
+        copyBadge.setTextColor(0xFF6EE7B7);
+        copyBadge.setPadding(px(dp, 10), px(dp, 5), px(dp, 10), px(dp, 5));
+        GradientDrawable badgeBg = new GradientDrawable();
+        badgeBg.setCornerRadius(px(dp, 999));
+        badgeBg.setColor(0xFF152420);
+        badgeBg.setStroke(Math.max(1, Math.round(dp * .65f)), 0xFF285E4C);
+        copyBadge.setBackground(badgeBg);
+        row.addView(copyBadge);
+
+        row.setFocusable(true);
+        row.setClickable(true);
+        EliteUiComponents.attachPressPhysics(row, 0.97f);
+        row.setOnClickListener(v -> {
+            HapticEngine.playClick(activity, v);
+            ClipboardManager cm = (ClipboardManager) activity.getSystemService(Context.CLIPBOARD_SERVICE);
+            if (cm != null) {
+                cm.setPrimaryClip(ClipData.newPlainText(label, cleanAddr));
+                Toast.makeText(activity, label + " · " + activity.getString(R.string.author_support_crypto_copied),
+                        Toast.LENGTH_SHORT).show();
+            }
+        });
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        lp.topMargin = px(dp, 8);
+        host.addView(row, lp);
     }
 
     private static void addMethod(Activity activity, LinearLayout host, float dp,

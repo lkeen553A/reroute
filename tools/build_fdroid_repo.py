@@ -44,6 +44,11 @@ GITHUB_URL = "https://github.com/lkeen553A/reroute"
 RELEASES_URL = "https://github.com/lkeen553A/reroute/releases"
 ISSUES_URL = "https://github.com/lkeen553A/reroute/issues"
 DONATE_URL = "https://www.donationalerts.com/r/reroute_app"
+BTC_ADDRESS = "bc1qeqyw29ljvvkc7cucydxglwdcn27v6rhks3pznh"
+TRON_ADDRESS = "TM7vZ856JMaCBxnAKo95BtXf5tDnVVapeF"
+TON_ADDRESS = "UQAwqdt5W8oy3FT-A-domLM_t9jLWZ8bL4k-goU96YN9jkjw"
+EVM_ADDRESS = "0x9460531c2f00EDFc2B2E7efe623c418a981799Cc"
+SOL_ADDRESS = "FZixYHQiufosx13FZCY2tSxuLZhUYByXBEkRL2j4bAfb"
 TELEGRAM_URL = "https://t.me/reroute_app"
 VT_LITE_URL = "https://www.virustotal.com/gui/file/2fb20abe88624f9692d366e401e770f8aa2d8443099465574f073ba68c4c9b7f/detection"
 VT_FULL_URL = "https://www.virustotal.com/gui/file/2b6c5869bff5377509b5df8ae2ac4759a6966466ef278b2a3521c1f981958577"
@@ -454,6 +459,48 @@ def render_landing_html(fp_upper: str, fp_colon: str, apks: list[dict]) -> str:
       </div>
     </div>
 
+    <div id="support" class="card" style="margin-top: 22px;">
+      <div class="card-head">
+        <span class="badge">100% Voluntary · No Paywalls</span>
+        <span class="badge">MIT Open Source</span>
+      </div>
+      <h3>Support Development</h3>
+      <p>Reroute is free with zero ads and zero telemetry. If it helps you daily on OriginOS or ColorOS and you want to support ongoing development, you can use DonationAlerts or any direct crypto address below:</p>
+      <div class="actions" style="margin-bottom: 14px;">
+        <a class="btn btn-primary" href="{DONATE_URL}" target="_blank" rel="noopener">Support via DonationAlerts</a>
+      </div>
+
+      <div class="field-label">Bitcoin (BTC — Native SegWit)</div>
+      <div class="copy-row">
+        <code id="wBtc">{BTC_ADDRESS}</code>
+        <button class="copy-btn" onclick="copyText('wBtc', this)">Copy</button>
+      </div>
+
+      <div class="field-label">USDT (TRC20 / TRON)</div>
+      <div class="copy-row">
+        <code id="wTron">{TRON_ADDRESS}</code>
+        <button class="copy-btn" onclick="copyText('wTron', this)">Copy</button>
+      </div>
+
+      <div class="field-label">TON (Toncoin / USDT-TON)</div>
+      <div class="copy-row">
+        <code id="wTon">{TON_ADDRESS}</code>
+        <button class="copy-btn" onclick="copyText('wTon', this)">Copy</button>
+      </div>
+
+      <div class="field-label">Ethereum / BNB Smart Chain / EVM (ETH · BNB · USDT · USDC)</div>
+      <div class="copy-row">
+        <code id="wEvm">{EVM_ADDRESS}</code>
+        <button class="copy-btn" onclick="copyText('wEvm', this)">Copy</button>
+      </div>
+
+      <div class="field-label">Solana (SOL · USDC)</div>
+      <div class="copy-row">
+        <code id="wSol">{SOL_ADDRESS}</code>
+        <button class="copy-btn" onclick="copyText('wSol', this)">Copy</button>
+      </div>
+    </div>
+
     <footer>
       APK Signing Certificate SHA-256: <code>b4:4f:8a:84:20:85:24:f4:b9:72:e7:b3:89:bb:fe:a0:f1:d6:6b:5e:e0:a1:c5:fd:2c:51:ee:84:c6:f2:24:7f</code><br />
       <a href="{GITHUB_URL}">GitHub</a> · <a href="{RELEASES_URL}">Releases</a> · <a href="{TELEGRAM_URL}">Telegram @reroute_app</a> · <a href="{ISSUES_URL}">Issues</a> · <a href="{DONATE_URL}">Optional Support</a>
@@ -609,6 +656,7 @@ def main() -> None:
                     "sourceCode": GITHUB_URL,
                     "webSite": SITE_URL,
                     "donate": [DONATE_URL],
+                    "bitcoin": BTC_ADDRESS,
                     "name": {"en-US": title_txt},
                     "summary": {"en-US": short_desc},
                     "description": {"en-US": full_desc},
@@ -686,6 +734,7 @@ def main() -> None:
                 "summary": short_desc,
                 "webSite": SITE_URL,
                 "donate": DONATE_URL,
+                "bitcoin": BTC_ADDRESS,
                 "added": app_added_ms,
                 "packageName": "dev.reroute.app",
                 "lastUpdated": now_ms,

@@ -163,7 +163,18 @@ Reroute Full (with optional ARM64 ONNX Runtime) and Lite also build directly wit
 
 ## Optional Support
 
-Reroute is completely free with no paywalls or locked features. If it makes your phone nicer to use, you can optionally support development via [DonationAlerts](https://www.donationalerts.com/r/reroute_app).
+Reroute is completely free, MIT open-source, and has zero ads, paywalls, or telemetry. If it saves you time and you would like to support ongoing development (always 100% optional):
+
+- **Card / DonationAlerts:** [donationalerts.com/r/reroute_app](https://www.donationalerts.com/r/reroute_app)
+- **Crypto (Direct — 1-tap copy on [project page](https://lkeen553a.github.io/reroute/#support)):**
+
+| Network / Asset | Public Address |
+| --- | --- |
+| **Bitcoin (`BTC`)** | `bc1qeqyw29ljvvkc7cucydxglwdcn27v6rhks3pznh` |
+| **USDT (`TRC20` / TRON)** | `TM7vZ856JMaCBxnAKo95BtXf5tDnVVapeF` |
+| **TON (`TON` / USDT-TON)** | `UQAwqdt5W8oy3FT-A-domLM_t9jLWZ8bL4k-goU96YN9jkjw` |
+| **Ethereum / BNB Smart Chain / EVM (`ETH`, `BNB`, `USDT`, `USDC`)** | `0x9460531c2f00EDFc2B2E7efe623c418a981799Cc` |
+| **Solana (`SOL` / `USDC`)** | `FZixYHQiufosx13FZCY2tSxuLZhUYByXBEkRL2j4bAfb` |
 
 ---
 

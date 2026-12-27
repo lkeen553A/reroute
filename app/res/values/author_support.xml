@@ -2,11 +2,17 @@
 <resources>
     <string name="author_support_donationalerts_url" translatable="false">https://www.donationalerts.com/r/reroute_app</string>
     <string name="author_support_title">Support development</string>
-    <string name="author_support_summary">Optional support via DonationAlerts</string>
+    <string name="author_support_summary">Optional support via DonationAlerts or crypto</string>
     <string name="author_support_modal_title">Support Reroute</string>
     <string name="author_support_body">Reroute is completely free, has no paywalls, and collects zero telemetry. If it helps you get more out of your phone, you can optionally support ongoing development.</string>
     <string name="author_support_terms">Support is 100% voluntary and does not unlock or affect any features.</string>
     <string name="author_support_donationalerts_methods">Support development (DonationAlerts)</string>
+    <string name="author_support_crypto_btc" translatable="false">bc1qeqyw29ljvvkc7cucydxglwdcn27v6rhks3pznh</string>
+    <string name="author_support_crypto_tron" translatable="false">TM7vZ856JMaCBxnAKo95BtXf5tDnVVapeF</string>
+    <string name="author_support_crypto_ton" translatable="false">UQAwqdt5W8oy3FT-A-domLM_t9jLWZ8bL4k-goU96YN9jkjw</string>
+    <string name="author_support_crypto_evm" translatable="false">0x9460531c2f00EDFc2B2E7efe623c418a981799Cc</string>
+    <string name="author_support_crypto_sol" translatable="false">FZixYHQiufosx13FZCY2tSxuLZhUYByXBEkRL2j4bAfb</string>
+    <string name="author_support_crypto_copied">Address copied to clipboard</string>
     <string name="author_support_browser_missing">A web browser is required to open the support page. Install or enable a browser and try again.</string>
     <string name="community_telegram_url" translatable="false">https://t.me/reroute_app</string>
     <string name="community_telegram_title">Telegram · @reroute_app</string>
