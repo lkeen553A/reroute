@@ -1,0 +1,174 @@
+plugins {
+    id 'com.android.application'
+}
+
+def stagedLiteResDir = layout.buildDirectory.dir("lite-staging/res")
+def stagedLiteAssetsDir = layout.buildDirectory.dir("lite-staging/assets")
+
+def stageLiteRes = tasks.register("stageLiteRes", Sync) {
+    from(file("res")) {
+        exclude "font/manrope_*.ttf"
+        exclude "font/jetbrains_mono_*.ttf"
+        exclude "raw/clip_bpe_pack.bin"
+        exclude "drawable-nodpi/anime_*"
+        exclude "drawable-nodpi/aurora_*"
+        exclude "drawable-nodpi/lumi_*"
+        exclude "drawable-nodpi/glyph_*"
+        exclude "drawable/lumi_*.xml"
+        exclude "layout/lumi_*.xml"
+        exclude "xml/lumi_*.xml"
+        exclude "xml/appfilter.xml"
+        exclude "xml/drawable.xml"
+        filesMatching("values/strings.xml") {
+            filter { String line ->
+                line.replace('<string name="app_name">Reroute</string>', '<string name="app_name">Reroute Lite</string>')
+            }
+        }
+    }
+    into(stagedLiteResDir)
+}
+
+def stageLiteAssets = tasks.register("stageLiteAssets", Sync) {
+    from(file("assets")) {
+        exclude "packs/**"
+        exclude "super-resolution-10.onnx"
+        exclude "model-notices.txt"
+        exclude "appfilter.xml"
+        exclude "aurora_index.txt"
+    }
+    into(stagedLiteAssetsDir)
+}
+
+def signingProps = new Properties()
+def signingPropsFile = rootProject.file("signing.properties")
+if (signingPropsFile.isFile()) {
+    signingPropsFile.withInputStream { signingProps.load(it) }
+}
+def releaseKeystorePath = signingProps.getProperty("storeFile")
+def releaseKeystoreFile = releaseKeystorePath ? rootProject.file(releaseKeystorePath) : null
+def hasReleaseSigning = releaseKeystoreFile != null && releaseKeystoreFile.isFile() && signingProps.getProperty("storePassword")
+
+android {
+    namespace 'dev.reroute.app'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'dev.reroute.app'
+        minSdk 30
+        targetSdk 34
+        versionCode 103
+        versionName '1.0.3'
+    }
+
+    dependenciesInfo {
+        includeInApk = false
+        includeInBundle = false
+    }
+
+    signingConfigs {
+        if (hasReleaseSigning) {
+            release {
+                storeFile releaseKeystoreFile
+                storePassword signingProps.getProperty("storePassword")
+                keyAlias signingProps.getProperty("keyAlias")
+                keyPassword signingProps.getProperty("keyPassword") ?: signingProps.getProperty("storePassword")
+            }
+        }
+    }
+
+    flavorDimensions += 'distribution'
+    productFlavors {
+        fdroid {
+            dimension 'distribution'
+        }
+        lite {
+            dimension 'distribution'
+            versionNameSuffix '-lite'
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles 'proguard-rules.pro'
+            if (hasReleaseSigning) {
+                signingConfig signingConfigs.release
+            }
+        }
+        debug {
+            minifyEnabled false
+        }
+    }
+
+    sourceSets {
+        main {
+            manifest.srcFile 'src-lite/AndroidManifest.xml'
+            res.srcDirs = [stagedLiteResDir.get().asFile]
+            assets.srcDirs = [stagedLiteAssetsDir.get().asFile]
+            java {
+                srcDirs = ['src']
+                exclude '**/LocalCrashLog.java'
+                exclude '**/AudioNotesActivity.java'
+                exclude '**/AudioDecoder.java'
+                exclude '**/PhotoDetailActivity.java'
+                exclude '**/BuildFlavor.java'
+                exclude '**/AiDiffusionUltraEngine.java'
+                exclude '**/AiEraserActivity.java'
+                exclude '**/AiEraserCanvasView.java'
+                exclude '**/AiEraserEngine.java'
+                exclude '**/AiModelManager.java'
+                exclude '**/AiPromptPresets.java'
+                exclude '**/AiSmartSegmenter.java'
+                exclude '**/ClipBpeTokenizer.java'
+                exclude '**/ModelDownloadService.java'
+                exclude '**/OnnxUnetCompatPatcher.java'
+                exclude '**/PersonalizationActivity.java'
+                exclude '**/StudioArt.java'
+                exclude '**/StudioIcon.java'
+                exclude '**/StudioMedia.java'
+                exclude '**/StudioPreview.java'
+                exclude '**/StudioStyle.java'
+                exclude '**/AnimeChibiPack.java'
+                exclude '**/ExternalIconPack.java'
+                exclude '**/IconPack.java'
+                exclude '**/IconRecipe.java'
+                exclude '**/GlassHome.java'
+                exclude '**/HomeGrid.java'
+                exclude '**/CustomWakeWordEngine.java'
+                exclude '**/WakeWordService.java'
+            }
+        }
+        fdroid {
+            manifest.srcFile 'src-fdroid/AndroidManifest.xml'
+            java.srcDirs = ['src-lite', 'src-fdroid']
+        }
+        lite {
+            java.srcDirs = ['src-lite', 'src-lite-ota']
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_11
+        targetCompatibility JavaVersion.VERSION_11
+    }
+
+    lint {
+        abortOnError false
+        checkReleaseBuilds false
+    }
+}
+
+tasks.configureEach { task ->
+    if (task.name =~ /^(pre.*Build|map.*SourceSetPaths|merge.*Resources|merge.*Assets|generate.*Resources|package.*Resources|process.*Manifest)$/) {
+        task.dependsOn(stageLiteRes, stageLiteAssets)
+    }
+}
+
+dependencies {
+    implementation 'androidx.annotation:annotation:1.3.0'
+    implementation 'dev.rikka.shizuku:api:13.1.5'
+    implementation 'dev.rikka.shizuku:provider:13.1.5'
+    implementation 'org.lsposed.hiddenapibypass:hiddenapibypass:6.1'
+    implementation 'com.android.tools.build:apksig:8.7.2'
+}

@@ -1,5 +1,3 @@
-Reroute v1.0.3:
-- Reroute Installer: built-in default APK installer detector & guided switcher to replace stock Vivo/OEM installer
-- Reroute Installer: fixed Recents/recreation reinstall loop (FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY guard, intent clearing, clean Already Installed state with Open app + Reinstall anyway)
-- Reroute Installer: 1-tap Shizuku installs on OriginOS with dev.reroute.app attribution, Android 14+ setRequestUpdateOwnership(true), plus file:// and .apkm bundle support
-- OTA Update Dialog: cleaned Markdown rendering and added permanent Telegram (@reroute_app) & voluntary DonationAlerts footer
+- Upgraded Reroute Installer with default APK/XAPK/APKS/APKM handler support, guided default switcher, 1-tap Shizuku installs on OriginOS, Android 14+ update ownership, and fixed Recents reinstall loops.
+- Added Linux/Gradle FOSS build flavor for official F-Droid distribution.
+- Stability and OriginOS/ColorOS compatibility improvements.

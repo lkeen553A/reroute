@@ -191,7 +191,7 @@ public class InfoActivity extends Activity {
     private volatile boolean walletCheckInFlight = false;
     private volatile boolean labSnapshotInFlight = false;
     private TextView tvUpdateTitle;
-    private static final String OTA_EDITION = BuildFlavor.IS_LITE ? "Lite" : "Full";
+    private static final String OTA_EDITION = BuildFlavor.IS_FDROID ? "F-Droid" : (BuildFlavor.IS_LITE ? "Lite" : "Full");
     private TextView tvUpdateSub;
     private EliteUiComponents.PrecisionSwitchView autoUpdatesSwitch;
     private StudioNewsSheet.Entry newsEntry;
@@ -440,13 +440,15 @@ public class InfoActivity extends Activity {
         shell.post(() -> {
             if (isFinishing() || isDestroyed()) return;
             final Context appCtx = getApplicationContext();
-            UI_BG_EXEC.execute(() -> {
-                try {
-                    UpdateNotificationHelper.ensureChannel(appCtx);
-                    UpdateNotificationHelper.schedulePeriodicAlarm(appCtx);
-                } catch (Throwable ignored) {}
-            });
-            if (LocalUsagePrefs.isLegalAccepted(InfoActivity.this)) {
+            if (!BuildFlavor.IS_FDROID) {
+                UI_BG_EXEC.execute(() -> {
+                    try {
+                        UpdateNotificationHelper.ensureChannel(appCtx);
+                        UpdateNotificationHelper.schedulePeriodicAlarm(appCtx);
+                    } catch (Throwable ignored) {}
+                });
+            }
+            if (!BuildFlavor.IS_FDROID && LocalUsagePrefs.isLegalAccepted(InfoActivity.this)) {
                 if (AppUpdateManager.isAutoCheckEnabled(InfoActivity.this) && Build.VERSION.SDK_INT >= 33 && !UpdateNotificationHelper.hasRuntimeNotificationPermission(InfoActivity.this)) {
                     try {
                         requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, REQ_POST_NOTIFICATIONS);
@@ -3598,14 +3600,16 @@ public class InfoActivity extends Activity {
                     }
                 }
         ));
-        tvUpdateTitle = new TextView(this);
-        tvUpdateSub = new TextView(this);
-        updateSheet.addView(createUpdateCheckRow());
-        updateSheet.addView(createRowDivider(dpInt(64)));
-        updateSheet.addView(createAutoUpdateToggleRow());
-        updateSheet.addView(createRowDivider(dpInt(64)));
-        updateSheet.addView(createUpdateNotifCheckRow());
-        updateSheet.addView(createRowDivider(dpInt(64)));
+        if (!BuildFlavor.IS_FDROID) {
+            tvUpdateTitle = new TextView(this);
+            tvUpdateSub = new TextView(this);
+            updateSheet.addView(createUpdateCheckRow());
+            updateSheet.addView(createRowDivider(dpInt(64)));
+            updateSheet.addView(createAutoUpdateToggleRow());
+            updateSheet.addView(createRowDivider(dpInt(64)));
+            updateSheet.addView(createUpdateNotifCheckRow());
+            updateSheet.addView(createRowDivider(dpInt(64)));
+        }
         updateSheet.addView(createSheetNavRow(
                 EliteUiComponents.ICON_INFO_STUDIO,
                 "What's new in v" + shortCurVer,
@@ -3876,22 +3880,24 @@ public class InfoActivity extends Activity {
 
 
         LinearLayout maintenanceSheet = createMachinedSheet();
-        LinearLayout otaRow = ModernShellRenderer.createChromaticSheetNavRow(
-                this, dp, EliteUiComponents.ICON_DOWNLOAD_UPDATE, EliteUiComponents.PAL_INDIGO,
-                "OTA updates", "Version " + shortCurVer + " · " + OTA_EDITION, true, new View.OnClickListener() {
-                    @Override public void onClick(View v) {
-                        HapticEngine.playClick(InfoActivity.this, v);
-                        if (latestUpdateInfo != null && latestUpdateInfo.updateAvailable) {
-                            openUpdateDialog(latestUpdateInfo);
-                        } else {
-                            checkUpdatesAndApplyUi(true);
+        if (!BuildFlavor.IS_FDROID) {
+            LinearLayout otaRow = ModernShellRenderer.createChromaticSheetNavRow(
+                    this, dp, EliteUiComponents.ICON_DOWNLOAD_UPDATE, EliteUiComponents.PAL_INDIGO,
+                    "OTA updates", "Version " + shortCurVer + " · " + OTA_EDITION, true, new View.OnClickListener() {
+                        @Override public void onClick(View v) {
+                            HapticEngine.playClick(InfoActivity.this, v);
+                            if (latestUpdateInfo != null && latestUpdateInfo.updateAvailable) {
+                                openUpdateDialog(latestUpdateInfo);
+                            } else {
+                                checkUpdatesAndApplyUi(true);
+                            }
                         }
-                    }
-                });
-        tvUpdateTitle = findTitleTextView(otaRow);
-        tvUpdateSub = findSubtitleTextView(otaRow);
-        refreshUpdateChoice();
-        maintenanceSheet.addView(otaRow);
+                    });
+            tvUpdateTitle = findTitleTextView(otaRow);
+            tvUpdateSub = findSubtitleTextView(otaRow);
+            refreshUpdateChoice();
+            maintenanceSheet.addView(otaRow);
+        }
         maintenanceSheet.addView(ModernShellRenderer.createChromaticSheetNavRow(
                 this, dp, EliteUiComponents.ICON_EXPORT, EliteUiComponents.PAL_LIME,
                 "Backup", "Save and restore", false, new View.OnClickListener() {
@@ -4088,10 +4094,12 @@ public class InfoActivity extends Activity {
                         InfoModalsHelper.showWhatsNewDialog(InfoActivity.this);
                     }
                 }));
-        extraSysContent.addView(createAutoUpdateToggleRow());
-        extraSysContent.addView(createRowDivider(dpInt(64)));
-        extraSysContent.addView(createUpdateNotifCheckRow());
-        extraSysContent.addView(createRowDivider(dpInt(64)));
+        if (!BuildFlavor.IS_FDROID) {
+            extraSysContent.addView(createAutoUpdateToggleRow());
+            extraSysContent.addView(createRowDivider(dpInt(64)));
+            extraSysContent.addView(createUpdateNotifCheckRow());
+            extraSysContent.addView(createRowDivider(dpInt(64)));
+        }
         extraSysContent.addView(ModernShellRenderer.createChromaticSheetNavRow(
                 this, dp, EliteUiComponents.ICON_LOCK_SHIELD, EliteUiComponents.PAL_AMBER,
                 "Agreement and personal data", "Local diagnostics and updates", true, new View.OnClickListener() {

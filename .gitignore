@@ -1,7 +1,9 @@
 # Build outputs & temp files
 .gradle/
 build/
+app/build/
 build_temp/
+local.properties
 *.class
 *.dex
 obj/

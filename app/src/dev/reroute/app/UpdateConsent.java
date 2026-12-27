@@ -21,6 +21,7 @@ public final class UpdateConsent {
     }
 
     public static boolean allowed(Context context) {
+        if (BuildFlavor.IS_FDROID) return false;
         try {
             return LocalUsagePrefs.isLegalAccepted(context) && prefs(context).getBoolean(KEY, false);
         } catch (RuntimeException unavailable) {
@@ -29,6 +30,7 @@ public final class UpdateConsent {
     }
 
     static boolean undecided(Context context) {
+        if (BuildFlavor.IS_FDROID) return false;
         try {
             return LocalUsagePrefs.isLegalAccepted(context) && !prefs(context).contains(KEY);
         } catch (RuntimeException unavailable) {
@@ -78,6 +80,7 @@ public final class UpdateConsent {
     }
 
     static void ask(Activity host, Runnable onChange) {
+        if (BuildFlavor.IS_FDROID) return;
         if (host.isFinishing() || host.isDestroyed() || !LocalUsagePrefs.isLegalAccepted(host)) return;
         final boolean on = allowed(host);
         new UpdateChoiceDialog(host, on).show(() -> decide(host, !on, onChange),

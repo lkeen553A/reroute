@@ -1,10 +1,14 @@
-Reroute is a free, open-source (MIT), no-root Android utility with zero telemetry built for Chinese-ROM Vivo/iQOO (OriginOS 4-7) and OPPO/OnePlus/Realme (ColorOS) devices.
+Reroute Lite is a free, open-source (MIT), zero-telemetry utility for Android 11+ — built especially for Chinese ROMs (OriginOS on Vivo/iQOO, ColorOS on OPPO/OnePlus/Realme) and standard Android devices. No root required.
 
-Key Features:
-- 0.5s Power Hold -> Google Gemini, Gemini Live, ChatGPT Voice, Perplexity, Claude, or any app (cleanly intercepts Jovi/BlueLM/Breeno without losing the normal power menu).
-- Double-Press Power -> Circle to Search / Screen Search, Screen Translate, Flashlight, Screenshot, or any app (plus Back Tap, Bottom Bar hold, Side Edge Volume, Quick Settings tiles, and widgets).
-- Push & Background Unlocker (Shizuku / ADB): live audit and one-tap fixes for Doze, Standby Bucket, background network policy, Google FCM, and OEM Autostart / Associated Startup, with safe rollback.
-- Live Home Screen Icon Badges: numeric counters or icon-matched dots over stock OriginOS/ColorOS launcher icons, including cloned apps.
-- Offline Custom Wake Word (ONNX Runtime) + CN-ROM toolkit: Anti-Brick Safe Debloater, Private DNS (DoT) & QS tile, A-GPS/GNSS monitor, Charging Wattmeter, CN-to-EN menu glossary, APK/XAPK/APKS installer, offline AI Photo Eraser & 3x upscaler, and Style Studio.
+Key features:
+• Hardware Button & Gesture Remapping: Remap long-press power, double-press power, double-hold power menu, volume chords, edge swipes, and double back tap to launch Google Gemini, ChatGPT Voice, Perplexity, Circle to Search, or any installed app.
+• Circle to Search & Screen Search: Trigger Circle to Search or screen capture search from power button gestures, back tap, bottom pill hold, or Quick Settings tiles.
+• Shizuku / ADB Push Unlocker: One-tap presets to unlock reliable background push notifications and fight aggressive OEM app killers (OriginOS PEM / ColorOS Athena) without root.
+• Live Icon Badges & Launcher Enhancements: Custom notification badge dots and counters across launchers, plus lockscreen wake/unlock helpers.
+• Built-in Reroute Installer: Clean local APK / XAPK / APKS / APKM package installer with signature verification (apksig), optional 1-tap Shizuku installs, and Android 14+ update ownership.
+• CN-ROM Toolkit: Safe debloat audit with anti-brick checks, Quick Settings tiles (Voice AI, Screen Search, Ask Screen, Pause), private DNS & battery-optimization shortcuts, and JSON settings backup/restore.
 
-Zero analytics, zero tracking SDKs, zero accounts — all core features work 100% offline.
+Privacy & Freedom:
+• 100% open source under the MIT license.
+• Zero analytics, zero ads, zero telemetry, zero paywalls.
+• Built cleanly from pure FOSS Maven dependencies with no proprietary binaries or bundled tracking SDKs.

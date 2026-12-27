@@ -238,6 +238,7 @@ public final class AppUpdateManager {
     }
 
     public static boolean isAutoCheckEnabled(Context context) {
+        if (BuildFlavor.IS_FDROID) return false;
         try {
             return UpdateConsent.allowed(context) && context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
                     .getBoolean(PREF_AUTO_CHECK, true);
@@ -368,6 +369,10 @@ public final class AppUpdateManager {
 
     public static void checkForUpdates(final Context context, final boolean forceManual,
                                        final String checkSource, final CheckCallback callback) {
+        if (BuildFlavor.IS_FDROID) {
+            postCheck(callback, false, null, "Updates are managed by F-Droid.");
+            return;
+        }
         final Context appCtx = context.getApplicationContext();
         EXECUTOR.execute(new Runnable() {
             @Override
@@ -481,6 +486,10 @@ public final class AppUpdateManager {
     }
 
     public static void downloadAndVerifyApk(final Context context, final UpdateInfo info, final DownloadCallback callback) {
+        if (BuildFlavor.IS_FDROID) {
+            postDownloadComplete(callback, false, "Updates are managed by F-Droid.");
+            return;
+        }
         final Context appCtx = context.getApplicationContext();
         EXECUTOR.execute(new Runnable() {
             @Override

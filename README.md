@@ -137,9 +137,23 @@ Both APKs share the same `dev.reroute.app` package ID and RSA-4096 signing certi
 
 ## Building from Source
 
-Reroute builds directly with Android SDK Build-Tools (`aapt2`, `d8`/`r8`, `zipalign`, `apksigner`) and JDK 11+ via [`build_apk.ps1`](build_apk.ps1) — no heavyweight IDE project required.
+### Linux / macOS / Windows (Gradle — FOSS Lite & F-Droid)
 
-1. Create a local `signing.properties` (ignored by Git) pointing to your keystore, or build an unsigned/debug APK with `-SkipInstall`.
+`Reroute Lite` builds cleanly with standard Gradle using only FOSS Maven Central and Google Maven dependencies (`shizuku`, `hiddenapibypass`, `apksig`) — zero prebuilt `.jar`/`.so` blobs required:
+
+```bash
+# F-Droid edition (pure FOSS Lite, in-app self-updater disabled — updates via F-Droid)
+./gradlew :app:assembleFdroidRelease
+
+# Standalone Lite edition (with optional opt-in GitHub Releases check)
+./gradlew :app:assembleLiteRelease
+```
+
+### Windows (Full + Lite via Android SDK Build-Tools)
+
+Reroute Full (with optional ARM64 ONNX Runtime) and Lite also build directly with Android SDK Build-Tools (`aapt2`, `d8`/`r8`, `zipalign`, `apksigner`) and JDK 11+ via [`build_apk.ps1`](build_apk.ps1):
+
+1. Create a local `signing.properties` (ignored by Git) pointing to your keystore, or pass `-AllowDebugSign` for local testing.
 2. Run:
    ```powershell
    powershell -NoProfile -ExecutionPolicy Bypass -File .\build_apk.ps1 -SkipInstall

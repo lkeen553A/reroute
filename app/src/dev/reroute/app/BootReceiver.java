@@ -41,8 +41,10 @@ public class BootReceiver extends BroadcastReceiver {
             MasterToggleTileService.requestSync(context);
             DnsToggleTileService.requestSync(context);
             CaffeineTileService.requestSync(context);
-            UpdateNotificationHelper.schedulePeriodicAlarm(context);
-            UpdateNotificationHelper.checkAndNotifyInBackground(context, false);
+            if (!BuildFlavor.IS_FDROID) {
+                UpdateNotificationHelper.schedulePeriodicAlarm(context);
+                UpdateNotificationHelper.checkAndNotifyInBackground(context, false);
+            }
             RerouteWidgetProvider.requestUpdate(context);
         } catch (Throwable ignored) {
         }
