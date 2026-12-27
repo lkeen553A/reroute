@@ -51,6 +51,7 @@ EVM_ADDRESS = "0x9460531c2f00EDFc2B2E7efe623c418a981799Cc"
 SOL_ADDRESS = "FZixYHQiufosx13FZCY2tSxuLZhUYByXBEkRL2j4bAfb"
 TELEGRAM_URL = "https://t.me/reroute_app"
 YOUTUBE_URL = "https://www.youtube.com/@reroute_android"
+YT_GUIDE_URL = "https://youtu.be/WvKw7zb1R9I"
 YT_SHORT_1 = "https://youtube.com/shorts/6UlZGGrBtgg"
 YT_SHORT_2 = "https://youtube.com/shorts/NRVV_QhZZv8"
 VT_LITE_URL = "https://www.virustotal.com/gui/file/2fb20abe88624f9692d366e401e770f8aa2d8443099465574f073ba68c4c9b7f/detection"
@@ -500,8 +501,9 @@ def render_landing_html(fp_upper: str, fp_colon: str, apks: list[dict]) -> str:
         <h3>Short Video Walkthroughs</h3>
         <p>Watch Reroute running without root on a Vivo X300 Ultra (Chinese OriginOS):</p>
         <div class="actions">
-          <a class="btn btn-ghost" href="{YT_SHORT_1}" target="_blank" rel="noopener">Power Hold → Gemini &amp; Circle to Search (0:19)</a>
-          <a class="btn btn-ghost" href="{YT_SHORT_2}" target="_blank" rel="noopener">Push Fix &amp; APK/XAPK Installer (0:17)</a>
+          <a class="btn btn-primary" href="{YT_GUIDE_URL}" target="_blank" rel="noopener">Watch Full 47s Walkthrough (1080p)</a>
+          <a class="btn btn-ghost" href="{YT_SHORT_1}" target="_blank" rel="noopener">Short: Power → Gemini</a>
+          <a class="btn btn-ghost" href="{YT_SHORT_2}" target="_blank" rel="noopener">Short: Push Fix &amp; Installer</a>
         </div>
       </div>
       <div class="card">
