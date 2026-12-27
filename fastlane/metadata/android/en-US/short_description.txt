@@ -1,1 +1,1 @@
-No-root button remapper, AI bridge & push unlocker for OriginOS/ColorOS
+No-root button remapper, assistant bridge and push fixer for OriginOS/ColorOS

@@ -1,3 +1,3 @@
-- Upgraded Reroute Installer with default APK/XAPK/APKS/APKM handler support, guided default switcher, 1-tap Shizuku installs on OriginOS, Android 14+ update ownership, and fixed Recents reinstall loops.
-- Added Linux/Gradle FOSS build flavor for official F-Droid distribution.
-- Stability and OriginOS/ColorOS compatibility improvements.
+- Upgraded Reroute Installer: default APK/XAPK/APKS/APKM handler with guided switcher, Shizuku install mode on OriginOS, Android 14+ update ownership, fixed reinstall loop from Recents.
+- Added Gradle build flavor (fdroid) for clean source builds without prebuilt binaries.
+- OriginOS and ColorOS stability fixes.
