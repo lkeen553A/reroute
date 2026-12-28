@@ -1,0 +1,4 @@
+Thank you to everyone downloading and using Reroute — almost 200 downloads already! I am genuinely glad it is helping make Chinese-ROM OriginOS and ColorOS phones feel right at home.
+
+- If Reroute saves you time, a quick Star on GitHub (https://github.com/lkeen553A/reroute) takes two seconds and really helps more people and open-source directories find the project.
+- Added this thank-you & GitHub Star note to the in-app Notes, What's New sheet, and OTA update dialog. Everything remains 100% free, zero telemetry, and MIT open source.

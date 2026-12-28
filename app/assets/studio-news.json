@@ -1,6 +1,14 @@
 {
-  "revision": 2026122704,
+  "revision": 2026122801,
   "items": [
+    {
+      "date": "2026-12-28",
+      "action": "github",
+      "en": [
+        "Thank you for ~200 downloads! (And a small favor)",
+        "Honestly happy to see so many people installing and using Reroute on OriginOS and ColorOS. If it has been helpful on your phone, leaving a Star on GitHub takes two seconds and makes a huge difference for discoverability and getting listed in open-source directories: github.com/lkeen553A/reroute"
+      ]
+    },
     {
       "date": "2026-12-27",
       "action": "telegram",

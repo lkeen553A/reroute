@@ -2,8 +2,8 @@
 <resources>
     <integer name="current_release_items">3</integer>
     <string-array name="release_notes">
-        <item>1-tap Shizuku default installer lock. Reroute Installer can now register itself as your default APK, XAPK, APKS, and APKM handler directly via Shizuku (with 1-tap restore to stock), plus automatic detection of OriginOS priority=1 ROM locks.</item>
-        <item>Cleaner sideloading without OEM prompts. Added scheme-only INSTALL_PACKAGE and .apk.1 intent coverage, Android 14–17 low-target-SDK bypass via Shizuku, Download/ folder shortcut in the file picker, and a live Shizuku status banner.</item>
-        <item>Free &amp; independent MIT project. Zero ads, zero telemetry. Questions or ROM reports are always welcome in Telegram @reroute_app, and voluntary support (DonationAlerts or crypto) is available in Support Reroute.</item>
+        <item>Thank you for using Reroute! Almost 200 downloads already — I am genuinely glad it is helping on your OriginOS and ColorOS phones. If Reroute saves you time, a quick Star on GitHub really helps other people and open-source directories discover it: https://github.com/lkeen553A/reroute</item>
+        <item>1-tap Shizuku default installer lock. Reroute Installer registers itself as your default APK, XAPK, APKS, and APKM handler via Shizuku (with automatic OriginOS priority=1 detection and 1-tap restore to stock), plus Android 14–17 low-target-SDK bypass.</item>
+        <item>Always free, zero telemetry. Everything stays open-source (MIT) with no ads or paywalls. Join @reroute_app on Telegram for questions and ROM feedback — and if you ever want to support development, DonationAlerts and crypto addresses are in Support Reroute.</item>
     </string-array>
 </resources>
