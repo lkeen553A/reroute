@@ -18,7 +18,7 @@
 > - **Official F-Droid Repository (F-Droid / Droid-ify / Neo Store):** Open [lkeen553A.github.io/reroute](https://lkeen553A.github.io/reroute/) (1-tap add & QR code) or add `https://lkeen553A.github.io/reroute/fdroid/repo?fingerprint=B1787D166BA0336E9F8AEE727ABFBFAA60C0D399AC0AF4A86B314BD495B9D509`
 > - **Obtainium (1-Tap):** [Add Reroute to Obtainium](https://apps.obtainium.imranr.dev/redirect?r=obtainium%3A%2F%2Fapp%2F%7B%22id%22%3A%22dev.reroute.app%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Flkeen553A%2Freroute%22%2C%22author%22%3A%22lkeen553A%22%2C%22name%22%3A%22Reroute%22%7D)
 > - **Direct Signed APKs:** Grab **Lite (`695 KB`, universal, 0/65 VirusTotal clean)** or **Full (`13.4 MB`, arm64 w/ ONNX AI)** from [GitHub Releases](https://github.com/lkeen553A/reroute/releases/latest)
-> - **Video Walkthrough (YouTube):** [Full 47s Demo (OriginOS & ColorOS)](https://youtu.be/WvKw7zb1R9I) · [Short: Power → Gemini](https://youtube.com/shorts/6UlZGGrBtgg) · [Short: Push Fix & Installer](https://youtube.com/shorts/NRVV_QhZZv8) · [Short: 5 Day-1 CN-ROM Fixes](https://youtube.com/shorts/tLrDKexFx5k)
+> - **Video Walkthrough (YouTube):** [Full 47s Demo (OriginOS & ColorOS)](https://youtu.be/WvKw7zb1R9I) · [Short: Power → Gemini](https://youtube.com/shorts/6UlZGGrBtgg) · [Short: Push Fix & Installer](https://youtube.com/shorts/NRVV_QhZZv8) · [Short: 5 Day-1 CN-ROM Fixes](https://youtube.com/shorts/tLrDKexFx5k) · [Short: Circle to Search](https://youtube.com/shorts/cxkwH4roEmM)
 > - **Telegram Release Channel (English):** [@reroute_app](https://t.me/reroute_app)
 
 ---
