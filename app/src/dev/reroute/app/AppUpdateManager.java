@@ -27,17 +27,21 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 /**
- * Zero-dependency HTTPS Auto-Update Engine backed by GitHub Releases API.
- * Queries https://api.github.com/repos/${GITHUB_REPO}/releases/latest,
- * normalizes tag_name (stripping leading "v"), compares against the installed version,
- * finds the release APK asset, and hands off the verified APK to Reroute Installer.
+ * Zero-dependency HTTPS Auto-Update Engine backed by GitHub Releases.
+ * Primary source: lightweight static release manifest on GitHub Releases CDN
+ * (update-lite.json / update-full.json, no 60 req/hr API rate limit, max 1 auto-check per 24h).
+ * Fallback: https://api.github.com/repos/${GITHUB_REPO}/releases/latest.
+ * Normalizes tag_name (stripping leading "v"), compares against the installed version,
+ * verifies SHA-256, and hands off the verified APK to Reroute Installer.
  */
 public final class AppUpdateManager {
 
-    /** Public GitHub repository slug ("owner/repo") for official Releases API checks. */
+    /** Public GitHub repository slug ("owner/repo") for official Releases checks. */
     public static final String GITHUB_REPO = "lkeen553A/reroute";
     public static final String REPO_WEB_URL = "https://github.com/" + GITHUB_REPO;
     public static final String RELEASES_URL = REPO_WEB_URL + "/releases";
+    public static final String STATIC_MANIFEST_LITE_URL = REPO_WEB_URL + "/releases/latest/download/update-lite.json";
+    public static final String STATIC_MANIFEST_FULL_URL = REPO_WEB_URL + "/releases/latest/download/update-full.json";
     public static final String MANIFEST_URL = "https://api.github.com/repos/" + GITHUB_REPO + "/releases/latest";
 
     private static final String PREFS_NAME = "reroute_update_prefs";
@@ -54,8 +58,9 @@ public final class AppUpdateManager {
     private static final String KEY_CACHED_NOTES = "cached_changelog";
     private static final String KEY_SKIPPED_POPUP_CODE = "skipped_popup_ver_code";
 
-    private static final long AUTO_CHECK_INTERVAL_MS = 3L * 60L * 60L * 1000L; // 3 hours for background checks
-    private static final long UI_CHECK_INTERVAL_MS = 90L * 1000L;             // 90 seconds for interactive UI open/resume
+    private static final long AUTO_CHECK_INTERVAL_MS = 24L * 60L * 60L * 1000L; // once per 24h for background checks
+    private static final long UI_CHECK_INTERVAL_MS = 24L * 60L * 60L * 1000L;   // passive UI resume uses 24h cache; manual check is instant
+    private static final int MAX_MANIFEST_CHARS = 512 * 1024;
     private static final ExecutorService EXECUTOR = Executors.newSingleThreadExecutor();
     private static volatile Handler mainHandler;
 
@@ -155,6 +160,11 @@ public final class AppUpdateManager {
         }
     }
 
+    /** Returns the edition-specific static manifest asset URL on GitHub Releases CDN. */
+    public static String getStaticManifestUrl(boolean isLite) {
+        return isLite ? STATIC_MANIFEST_LITE_URL : STATIC_MANIFEST_FULL_URL;
+    }
+
     /** Validates that a GitHub release asset download URL points strictly to GitHub HTTPS hosts. */
     public static boolean isAllowedDownloadUrl(String url) {
         if (url == null) return false;
@@ -163,6 +173,52 @@ public final class AppUpdateManager {
                 || u.startsWith("https://objects.githubusercontent.com/")
                 || u.startsWith("https://release-assets.githubusercontent.com/")
                 || u.startsWith("https://github-releases.githubusercontent.com/");
+    }
+
+    /** Validates that a release manifest URL (or redirect hop) points strictly to GitHub HTTPS hosts. */
+    public static boolean isAllowedManifestUrl(String url) {
+        if (url == null) return false;
+        String u = url.trim();
+        return isAllowedDownloadUrl(u) || u.startsWith("https://api.github.com/");
+    }
+
+    /** Parses a lightweight static release manifest (update-lite.json / update-full.json) into an UpdateInfo record. */
+    public static UpdateInfo parseStaticManifest(JSONObject json, String currentVersionName, long currentVersionCode) {
+        if (json == null) return null;
+        String tagName = json.optString("tag_name", "").trim();
+        String verRaw = json.optString("version", "").trim();
+        if (tagName.isEmpty() && !verRaw.isEmpty()) {
+            tagName = verRaw.startsWith("v") || verRaw.startsWith("V") ? verRaw : "v" + verRaw;
+        }
+        String shortVer = normalizeVersionTag(!verRaw.isEmpty() ? verRaw : tagName);
+        if (shortVer.isEmpty()) return null;
+
+        String apkUrl = json.optString("apk_url", "").trim();
+        if (!isAllowedDownloadUrl(apkUrl)) return null;
+
+        long apkSize = json.optLong("apk_size", 0L);
+        String rawSha = json.optString("sha256", "").trim().toLowerCase(Locale.US);
+        String sha256 = (rawSha.length() == 64 && rawSha.matches("[0-9a-f]{64}")) ? rawSha : "";
+
+        String publishedAt = json.optString("published_at", "").trim();
+        if (publishedAt.length() >= 10) {
+            publishedAt = publishedAt.substring(0, 10);
+        }
+        String body = json.optString("changelog", "").trim();
+
+        UpdateInfo info = new UpdateInfo();
+        info.currentVersionCode = currentVersionCode;
+        info.currentVersionName = currentVersionName != null ? currentVersionName : "";
+        info.remoteVersionCode = Math.max(1L, versionToCode(shortVer));
+        info.remoteVersionName = !tagName.isEmpty() ? tagName : ("v" + shortVer);
+        info.shortVersion = shortVer;
+        info.apkUrl = apkUrl;
+        info.apkSizeBytes = Math.max(0L, apkSize);
+        info.sha256 = sha256;
+        info.releasedAt = publishedAt;
+        info.changelog = body;
+        info.updateAvailable = compareVersions(shortVer, normalizeVersionTag(currentVersionName)) > 0;
+        return info;
     }
 
     /** Parses a GitHub Releases /releases/latest JSON object into an UpdateInfo record. */
@@ -402,55 +458,59 @@ public final class AppUpdateManager {
                     }
                 }
 
-                HttpURLConnection conn = null;
                 try {
-                    URL url = new URL(MANIFEST_URL);
-                    conn = (HttpURLConnection) url.openConnection();
-                    conn.setRequestMethod("GET");
-                    conn.setConnectTimeout(8000);
-                    conn.setReadTimeout(10000);
-                    conn.setUseCaches(false);
-                    conn.setRequestProperty("Accept", "application/vnd.github+json");
-                    conn.setRequestProperty("X-GitHub-Api-Version", "2022-11-28");
-                    conn.setRequestProperty("Cache-Control", "no-cache, no-store");
-                    conn.setRequestProperty("User-Agent", UPDATE_USER_AGENT);
+                    String curVerName = getCurrentVersionName(appCtx);
+                    long curVerCode = getCurrentVersionCode(appCtx);
 
-                    if (!UpdateConsent.begin(appCtx, conn, forceManual)) {
+                    // 1. Primary: lightweight static GitHub Releases CDN manifest (no 60 req/hr API rate limit)
+                    ManifestFetch primary = fetchManifestJson(
+                            appCtx, getStaticManifestUrl(BuildFlavor.IS_LITE), forceManual, false);
+                    if (primary.cancelled) {
                         postCheck(callback, false, null, null);
                         return;
                     }
-                    int code = conn.getResponseCode();
-                    if (code == 404) {
-                        postCheck(callback, false, null, "No GitHub releases published yet.");
-                        return;
-                    }
-                    if (code != 200) {
-                        postCheck(callback, false, null, "Update check failed · HTTP " + code);
-                        return;
-                    }
-
-                    StringBuilder sb = new StringBuilder();
-                    try (BufferedReader r = new BufferedReader(
-                            new InputStreamReader(conn.getInputStream(), StandardCharsets.UTF_8))) {
-                        String line;
-                        while ((line = r.readLine()) != null) {
-                            sb.append(line);
+                    UpdateInfo info = null;
+                    if (primary.httpCode == 200 && primary.body != null) {
+                        try {
+                            info = parseStaticManifest(new JSONObject(primary.body), curVerName, curVerCode);
+                        } catch (Throwable ignored) {
+                            info = null;
                         }
                     }
 
-                    JSONObject json = new JSONObject(sb.toString());
-                    UpdateInfo info = parseGitHubRelease(
-                            json,
-                            getCurrentVersionName(appCtx),
-                            getCurrentVersionCode(appCtx),
-                            BuildFlavor.IS_LITE
-                    );
+                    // 2. Fallback: GitHub Releases API (keeps compatibility if static manifest is absent)
                     if (info == null) {
-                        postCheck(callback, false, null, "No valid APK asset found in the latest GitHub release.");
-                        return;
+                        ManifestFetch fallback = fetchManifestJson(appCtx, MANIFEST_URL, forceManual, true);
+                        if (fallback.cancelled) {
+                            postCheck(callback, false, null, null);
+                            return;
+                        }
+                        if (fallback.error != null) {
+                            postCheck(callback, false, null,
+                                    formatNetworkError(appCtx, fallback.error, "Failed to check for updates"));
+                            return;
+                        }
+                        if (fallback.httpCode == 404) {
+                            postCheck(callback, false, null, "No GitHub releases published yet.");
+                            return;
+                        }
+                        if (fallback.httpCode != 200 || fallback.body == null) {
+                            postCheck(callback, false, null, "Update check failed · HTTP " + fallback.httpCode);
+                            return;
+                        }
+                        info = parseGitHubRelease(
+                                new JSONObject(fallback.body),
+                                curVerName,
+                                curVerCode,
+                                BuildFlavor.IS_LITE
+                        );
+                        if (info == null) {
+                            postCheck(callback, false, null, "No valid APK asset found in the latest GitHub release.");
+                            return;
+                        }
                     }
 
-                    if (!UpdateConsent.current(conn)) {
+                    if (!UpdateConsent.permits(appCtx, forceManual)) {
                         postCheck(callback, false, null, null);
                         return;
                     }
@@ -475,14 +535,100 @@ public final class AppUpdateManager {
                     postCheck(callback, true, info, null);
                 } catch (Throwable t) {
                     postCheck(callback, false, null, formatNetworkError(appCtx, t, "Failed to check for updates"));
-                } finally {
-                    if (conn != null) {
-                        UpdateConsent.end(conn);
-                        conn.disconnect();
-                    }
                 }
             }
         });
+    }
+
+    private static final class ManifestFetch {
+        int httpCode = -1;
+        String body;
+        boolean cancelled;
+        Throwable error;
+    }
+
+    private static ManifestFetch fetchManifestJson(Context appCtx, String startUrl, boolean forceManual, boolean isGitHubApi) {
+        ManifestFetch result = new ManifestFetch();
+        HttpURLConnection conn = null;
+        try {
+            String currentUrl = startUrl;
+            for (int redirects = 0; redirects < 6; redirects++) {
+                if (!isAllowedManifestUrl(currentUrl)) {
+                    result.httpCode = 403;
+                    return result;
+                }
+                if (conn != null) {
+                    UpdateConsent.end(conn);
+                    conn.disconnect();
+                    conn = null;
+                }
+                URL url = new URL(currentUrl);
+                conn = (HttpURLConnection) url.openConnection();
+                conn.setInstanceFollowRedirects(false);
+                conn.setRequestMethod("GET");
+                conn.setConnectTimeout(8000);
+                conn.setReadTimeout(10000);
+                conn.setUseCaches(false);
+                conn.setRequestProperty("Cache-Control", "no-cache, no-store");
+                conn.setRequestProperty("User-Agent", UPDATE_USER_AGENT);
+                if (isGitHubApi && currentUrl.startsWith("https://api.github.com/")) {
+                    conn.setRequestProperty("Accept", "application/vnd.github+json");
+                    conn.setRequestProperty("X-GitHub-Api-Version", "2022-11-28");
+                } else {
+                    conn.setRequestProperty("Accept", "application/json");
+                }
+
+                if (!UpdateConsent.begin(appCtx, conn, forceManual)) {
+                    result.cancelled = true;
+                    return result;
+                }
+                int code = conn.getResponseCode();
+                result.httpCode = code;
+                if (code == 301 || code == 302 || code == 303 || code == 307 || code == 308) {
+                    String loc = conn.getHeaderField("Location");
+                    if (TextUtils.isEmpty(loc)) break;
+                    currentUrl = new URL(url, loc).toString();
+                    continue;
+                }
+                if (code == 200) {
+                    StringBuilder sb = new StringBuilder();
+                    try (BufferedReader r = new BufferedReader(
+                            new InputStreamReader(conn.getInputStream(), StandardCharsets.UTF_8))) {
+                        char[] buf = new char[4096];
+                        int n;
+                        while ((n = r.read(buf)) != -1) {
+                            if (!UpdateConsent.current(conn)) {
+                                result.cancelled = true;
+                                return result;
+                            }
+                            sb.append(buf, 0, n);
+                            if (sb.length() > MAX_MANIFEST_CHARS) {
+                                result.httpCode = 413;
+                                return result;
+                            }
+                        }
+                    }
+                    if (!UpdateConsent.current(conn)) {
+                        result.cancelled = true;
+                        return result;
+                    }
+                    result.body = sb.toString();
+                }
+                return result;
+            }
+        } catch (Throwable t) {
+            if (conn != null && !UpdateConsent.current(conn)) {
+                result.cancelled = true;
+            } else {
+                result.error = t;
+            }
+        } finally {
+            if (conn != null) {
+                UpdateConsent.end(conn);
+                conn.disconnect();
+            }
+        }
+        return result;
     }
 
     public static void downloadAndVerifyApk(final Context context, final UpdateInfo info, final DownloadCallback callback) {

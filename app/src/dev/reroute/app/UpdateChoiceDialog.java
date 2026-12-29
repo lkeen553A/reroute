@@ -93,7 +93,7 @@ final class UpdateChoiceDialog {
             toggle.addView(arrow);
             card.addView(toggle);
             TextView details = text(
-                    "Reroute sends a standard HTTPS GET request to GitHub's public Releases API (api.github.com). No installation ID, device fingerprint, usage statistics, or notification content is ever sent.\n\nYour preference stays strictly on your device and can be changed anytime in System → Privacy & permissions.",
+                    "Reroute fetches a small public release manifest from GitHub Releases (github.com/lkeen553A/reroute, with fallback to api.github.com) at most once per 24 hours. No installation ID, device fingerprint, usage statistics, or notification content is ever sent.\n\nYour preference stays strictly on your device and can be changed anytime in System → Privacy & permissions.",
                     13, 0xffc0cfd6, false);
             details.setVisibility(View.GONE);
             details.setPadding(0, 0, 0, dp(10));

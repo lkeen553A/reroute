@@ -1,0 +1,6 @@
+Thank you for 270+ downloads across OriginOS and ColorOS — if Reroute saves you time, a quick ★ Star on GitHub (https://github.com/lkeen553A/reroute) takes two seconds and helps more users and open-source catalogs discover it!
+
+- Faster, rate-limit-free updates: standalone Lite and Full builds now fetch a lightweight public GitHub Releases manifest (`update-lite.json` / `update-full.json`) once per 24 hours with automatic `api.github.com` fallback — avoiding mobile-network 60 req/hr rate limits and cutting background traffic (100% zero telemetry; disabled in F-Droid builds).
+- Fixed in-app Notes loading (`StudioNews` now supports the GitHub action and expanded story list).
+- Added 1-tap `★ Star on GitHub` and community links in What's New, Notes, and Support dialogs.
+- Help Reroute grow: ROM compatibility reports, feature ideas, and pull requests are welcome on GitHub Issues or Telegram (@reroute_app). Everything stays 100% free (MIT, zero telemetry); voluntary support via DonationAlerts or direct crypto is always appreciated in Support Reroute.

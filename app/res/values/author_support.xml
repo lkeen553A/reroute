@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="author_support_donationalerts_url" translatable="false">https://www.donationalerts.com/r/reroute_app</string>
-    <string name="author_support_title">Support development</string>
-    <string name="author_support_summary">Optional support via DonationAlerts or crypto</string>
+    <string name="author_support_title">Support &amp; help grow Reroute</string>
+    <string name="author_support_summary">★ Star on GitHub, ROM feedback, DonationAlerts or crypto</string>
     <string name="author_support_modal_title">Support Reroute</string>
-    <string name="author_support_body">Reroute is completely free, has no paywalls, and collects zero telemetry. If it helps you get more out of your phone, you can optionally support ongoing development.</string>
-    <string name="author_support_terms">Support is 100% voluntary and does not unlock or affect any features.</string>
-    <string name="author_support_donationalerts_methods">Support development (DonationAlerts)</string>
+    <string name="author_support_body">Reroute is 100% free, MIT open source, and collects zero telemetry. Leaving a ★ Star on GitHub, sharing ROM feedback/PRs, or optionally supporting via DonationAlerts or crypto directly helps keep development moving forward.</string>
+    <string name="author_support_terms">Every feature stays free for everyone — support is always 100% voluntary.</string>
+    <string name="author_support_donationalerts_methods">Card &amp; voluntary donations (DonationAlerts)</string>
     <string name="author_support_crypto_btc" translatable="false">bc1qeqyw29ljvvkc7cucydxglwdcn27v6rhks3pznh</string>
     <string name="author_support_crypto_tron" translatable="false">TM7vZ856JMaCBxnAKo95BtXf5tDnVVapeF</string>
     <string name="author_support_crypto_ton" translatable="false">UQAwqdt5W8oy3FT-A-domLM_t9jLWZ8bL4k-goU96YN9jkjw</string>
@@ -14,9 +14,12 @@
     <string name="author_support_crypto_sol" translatable="false">FZixYHQiufosx13FZCY2tSxuLZhUYByXBEkRL2j4bAfb</string>
     <string name="author_support_crypto_copied">Address copied to clipboard</string>
     <string name="author_support_browser_missing">A web browser is required to open the support page. Install or enable a browser and try again.</string>
+    <string name="community_github_url" translatable="false">https://github.com/lkeen553A/reroute</string>
+    <string name="community_github_title">★ Star on GitHub · Help Reroute grow</string>
+    <string name="community_github_summary">Takes 2 seconds — helps others &amp; catalogs discover Reroute, or share ROM fixes &amp; PRs</string>
     <string name="community_telegram_url" translatable="false">https://t.me/reroute_app</string>
     <string name="community_telegram_title">Telegram · @reroute_app</string>
-    <string name="community_telegram_summary">Release announcements &amp; updates channel</string>
+    <string name="community_telegram_summary">Release announcements, ROM feedback &amp; ideas</string>
     <string name="community_fdroid_url" translatable="false">https://lkeen553a.github.io/reroute/</string>
     <string name="community_fdroid_title">F-Droid Repo &amp; Obtainium</string>
     <string name="community_fdroid_summary">Automatic signed updates · MIT open source</string>

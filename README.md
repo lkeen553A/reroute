@@ -83,7 +83,7 @@ Reroute is designed to stay strictly on your device:
 - **Zero analytics, zero crash-reporting servers, zero tracking SDKs, zero accounts, and zero device identifiers.**
 - All gesture settings, notification badge counts, wake word embeddings, and local crash diagnostics stay in private on-device storage.
 - **Network access (`INTERNET`) is used only for:**
-  1. Checking **GitHub Releases** (`api.github.com/repos/lkeen553A/reroute/releases/latest`) for app updates — only when update checks are enabled, and APKs download only when you explicitly tap Update.
+  1. Checking **GitHub Releases** (`github.com/lkeen553A/reroute/releases/latest/download/update-*.json`, with automatic `api.github.com/repos/lkeen553A/reroute/releases/latest` fallback, at most once per 24h) for app updates — only when update checks are enabled (disabled entirely in the F-Droid build), and APKs download only when you explicitly tap Update. No device IDs, cookies, or tracking parameters are ever sent.
   2. Downloading optional on-device AI model files (if you explicitly tap download inside AI Photo Studio or Wake Word).
   3. Opening the optional DonationAlerts webpage in your browser if you tap the support button.
 

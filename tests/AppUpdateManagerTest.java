@@ -73,6 +73,42 @@ public final class AppUpdateManagerTest {
         check(AppUpdateManager.parseGitHubRelease(noApk, "1.0.0", 100L, false) == null,
                 "release without APK asset returns null");
 
-        System.out.println("PASS GitHub Releases OTA version normalization, comparison, URL allowlist, and asset selection");
+        check(AppUpdateManager.getStaticManifestUrl(true).endsWith("/releases/latest/download/update-lite.json"),
+                "lite static manifest URL");
+        check(AppUpdateManager.getStaticManifestUrl(false).endsWith("/releases/latest/download/update-full.json"),
+                "full static manifest URL");
+        check(AppUpdateManager.isAllowedManifestUrl(AppUpdateManager.getStaticManifestUrl(true)),
+                "static manifest host allowed");
+        check(AppUpdateManager.isAllowedManifestUrl(AppUpdateManager.MANIFEST_URL),
+                "GitHub API fallback host allowed");
+        check(!AppUpdateManager.isAllowedManifestUrl("https://evil.example/update-lite.json"),
+                "untrusted manifest host rejected");
+
+        JSONObject staticManifest = new JSONObject()
+                .put("schema", 1)
+                .put("tag_name", "v1.0.7")
+                .put("version", "1.0.7")
+                .put("edition", "lite")
+                .put("published_at", "2026-12-30T00:00:00Z")
+                .put("apk_url", "https://github.com/lkeen553A/reroute/releases/download/v1.0.7/Reroute_Lite_v1.0.7_release.apk")
+                .put("apk_size", 715000L)
+                .put("sha256", validSha)
+                .put("changelog", "- Lightweight daily manifest check");
+        AppUpdateManager.UpdateInfo parsedStatic = AppUpdateManager.parseStaticManifest(staticManifest, "1.0.6-lite", 106L);
+        check(parsedStatic != null, "parsed static manifest");
+        check(parsedStatic.updateAvailable, "1.0.7 > 1.0.6-lite flags update");
+        check("1.0.7".equals(parsedStatic.shortVersion), "static shortVersion");
+        check(validSha.equals(parsedStatic.sha256), "static sha256 parsed");
+        check("2026-12-30".equals(parsedStatic.releasedAt), "static date prefix");
+
+        AppUpdateManager.UpdateInfo upToDate = AppUpdateManager.parseStaticManifest(staticManifest, "1.0.7-lite", 107L);
+        check(upToDate != null && !upToDate.updateAvailable, "same version static manifest does not flag update");
+
+        JSONObject badHostManifest = new JSONObject(staticManifest.toString())
+                .put("apk_url", "https://evil.example/Reroute.apk");
+        check(AppUpdateManager.parseStaticManifest(badHostManifest, "1.0.6", 106L) == null,
+                "static manifest with non-GitHub apk_url rejected");
+
+        System.out.println("PASS GitHub Releases OTA version normalization, static manifest, comparison, URL allowlist, and asset selection");
     }
 }

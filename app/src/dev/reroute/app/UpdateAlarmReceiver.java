@@ -25,8 +25,8 @@ public class UpdateAlarmReceiver extends BroadcastReceiver {
         }
         android.os.PowerManager pm = (android.os.PowerManager) appCtx.getSystemService(Context.POWER_SERVICE);
         boolean screenOn = pm == null || pm.isInteractive();
-        // Re-arm next Doze-friendly non-wakeup alarm (4h)
-        UpdateNotificationHelper.scheduleNextAlarm(appCtx, 4L * 60L * 60L * 1000L);
+        // Re-arm next Doze-friendly non-wakeup alarm (12h; AppUpdateManager enforces 24h cadence)
+        UpdateNotificationHelper.scheduleNextAlarm(appCtx, 12L * 60L * 60L * 1000L);
 
         if (!screenOn) {
             // Never wake modem / Binder / Shizuku while screen is off (unlock check handles updates immediately)

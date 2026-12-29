@@ -56,6 +56,15 @@ final class AuthorSupport {
         }
     }
 
+    static void openGitHubRepo(Activity activity) {
+        if (activity == null || activity.isFinishing() || activity.isDestroyed()) return;
+        String ghUrl = AuthorSupportLink.verifiedProjectPage(
+                activity.getString(R.string.community_github_url));
+        if (!ghUrl.isEmpty()) {
+            openCommunityUrl(activity, ghUrl);
+        }
+    }
+
     /** Subtle circular glass heart icon for the top header bar next to the status pill. */
     static View createHeaderHeartButton(final Activity activity, float dp, boolean modern) {
         if (!available(activity)) return null;
@@ -127,6 +136,14 @@ final class AuthorSupport {
         terms.setText(text.getString(R.string.author_support_terms));
         terms.setPadding(0, px(dp, 7), 0, px(dp, 5));
         host.addView(terms);
+
+        String ghUrl = AuthorSupportLink.verifiedProjectPage(text.getString(R.string.community_github_url));
+        if (!ghUrl.isEmpty()) {
+            addCommunityRow(activity, host, dp,
+                    text.getString(R.string.community_github_title),
+                    text.getString(R.string.community_github_summary),
+                    ghUrl, true);
+        }
 
         String donation = donationUrl(activity);
         if (!donation.isEmpty()) {
@@ -379,9 +396,10 @@ final class AuthorSupport {
     static View createCommunityFooter(final Activity activity, float dp, boolean modern) {
         if (activity == null || activity.isFinishing() || activity.isDestroyed()) return null;
         Resources res = activity.getResources();
+        String ghUrl = AuthorSupportLink.verifiedProjectPage(res.getString(R.string.community_github_url));
         String tgUrl = AuthorSupportLink.verifiedTelegramChannel(res.getString(R.string.community_telegram_url));
         String fdroidUrl = AuthorSupportLink.verifiedProjectPage(res.getString(R.string.community_fdroid_url));
-        if (tgUrl.isEmpty() && fdroidUrl.isEmpty()) return null;
+        if (ghUrl.isEmpty() && tgUrl.isEmpty() && fdroidUrl.isEmpty()) return null;
 
         LinearLayout card = new LinearLayout(activity);
         card.setOrientation(LinearLayout.VERTICAL);
@@ -396,11 +414,17 @@ final class AuthorSupport {
         cardLp.setMargins(0, px(dp, 2), 0, px(dp, 10));
         card.setLayoutParams(cardLp);
 
+        if (!ghUrl.isEmpty()) {
+            addCommunityRow(activity, card, dp,
+                    res.getString(R.string.community_github_title),
+                    res.getString(R.string.community_github_summary),
+                    ghUrl, true);
+        }
         if (!tgUrl.isEmpty()) {
             addCommunityRow(activity, card, dp,
                     res.getString(R.string.community_telegram_title),
                     res.getString(R.string.community_telegram_summary),
-                    tgUrl, true);
+                    tgUrl, false);
         }
         if (!fdroidUrl.isEmpty()) {
             addCommunityRow(activity, card, dp,

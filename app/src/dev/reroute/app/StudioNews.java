@@ -18,7 +18,7 @@ import java.util.List;
 
 /** Bundled local release notes & tips feed. Strictly allowlisted in-app actions only. */
 final class StudioNews {
-    enum Action { accessibility, badges, gestures, guide, telegram, support, none }
+    enum Action { accessibility, badges, gestures, guide, github, telegram, support, none }
 
     static final class Story {
         final LocalDate date;
@@ -53,7 +53,7 @@ final class StudioNews {
         if (!(version instanceof Integer || version instanceof Long)) throw new IllegalArgumentException();
         revision = obj.getLong("revision");
         JSONArray items = obj.getJSONArray("items");
-        if (revision < 1 || revision > 9999999999L || items.length() < 1 || items.length() > 6) {
+        if (revision < 1 || revision > 9999999999L || items.length() < 1 || items.length() > 8) {
             throw new IllegalArgumentException();
         }
         List<Story> parsed = new ArrayList<>();

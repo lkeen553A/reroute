@@ -45,7 +45,7 @@ jobs:
               print(f"VERIFIED {fname}: {len(data)} bytes, sha256={actual}")
           PY
 
-      - name: Build release notes
+      - name: Build release notes & static OTA manifests
         env:
           TAG: ${{ github.ref_name }}
         run: |
@@ -53,12 +53,60 @@ jobs:
           VER="${TAG#v}"
           FULL_APK="dist/Reroute_v${VER}_release.apk"
           LITE_APK="dist/Reroute_Lite_v${VER}_release.apk"
+          FULL_BYTES="$(wc -c < "$FULL_APK" | tr -d ' ')"
+          LITE_BYTES="$(wc -c < "$LITE_APK" | tr -d ' ')"
           FULL_SHA="$(sha256sum "$FULL_APK" | awk '{print $1}')"
           LITE_SHA="$(sha256sum "$LITE_APK" | awk '{print $1}')"
-          FULL_MB="$(awk -v b="$(wc -c < "$FULL_APK")" 'BEGIN { printf "%.2f MB", b/1048576 }')"
-          LITE_KB="$(awk -v b="$(wc -c < "$LITE_APK")" 'BEGIN { printf "%d KB", (b+512)/1024 }')"
+          FULL_MB="$(awk -v b="$FULL_BYTES" 'BEGIN { printf "%.2f MB", b/1048576 }')"
+          LITE_KB="$(awk -v b="$LITE_BYTES" 'BEGIN { printf "%d KB", (b+512)/1024 }')"
           VCODE="$(grep -oP 'android:versionCode="\K[0-9]+' app/AndroidManifest.xml | head -n 1)"
           CHANGELOG_FILE="fastlane/metadata/android/en-US/changelogs/${VCODE}.txt"
+
+          export VER FULL_BYTES LITE_BYTES FULL_SHA LITE_SHA VCODE CHANGELOG_FILE
+          python3 - <<'PY'
+          import datetime, json, os, pathlib
+
+          tag = os.environ["TAG"]
+          ver = os.environ["VER"]
+          vcode = int(os.environ["VCODE"])
+          published = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d")
+          cl_path = pathlib.Path(os.environ["CHANGELOG_FILE"])
+          changelog = cl_path.read_text(encoding="utf-8").strip() if cl_path.is_file() else "- Stability and compatibility improvements."
+
+          base_dl = f"https://github.com/lkeen553A/reroute/releases/download/{tag}"
+          manifests = {
+              "dist/update-lite.json": {
+                  "schema": 1,
+                  "tag_name": tag,
+                  "version": ver,
+                  "version_code": vcode,
+                  "edition": "lite",
+                  "published_at": published,
+                  "apk_url": f"{base_dl}/Reroute_Lite_v{ver}_release.apk",
+                  "apk_size": int(os.environ["LITE_BYTES"]),
+                  "sha256": os.environ["LITE_SHA"],
+                  "changelog": changelog,
+              },
+              "dist/update-full.json": {
+                  "schema": 1,
+                  "tag_name": tag,
+                  "version": ver,
+                  "version_code": vcode,
+                  "edition": "full",
+                  "published_at": published,
+                  "apk_url": f"{base_dl}/Reroute_v{ver}_release.apk",
+                  "apk_size": int(os.environ["FULL_BYTES"]),
+                  "sha256": os.environ["FULL_SHA"],
+                  "changelog": changelog,
+              },
+          }
+          for path_str, payload in manifests.items():
+              out = pathlib.Path(path_str)
+              out.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+              parsed = json.loads(out.read_text(encoding="utf-8"))
+              assert parsed["sha256"] == payload["sha256"] and parsed["apk_size"] > 0
+              print(f"GENERATED {path_str} ({out.stat().st_size} bytes)")
+          PY
 
           {
             echo "## What's new in ${TAG}"
@@ -78,6 +126,7 @@ jobs:
             echo ""
             echo "Both builds share package ID \`dev.reroute.app\` and the same release signing certificate (\`b4:4f:8a:84:20:85:24:f4:b9:72:e7:b3:89:bb:fe:a0:f1:d6:6b:5e:e0:a1:c5:fd:2c:51:ee:84:c6:f2:24:7f\`)."
             echo ""
+            echo "- **Help Reroute grow:** If Reroute helps on your phone, please leave a **★ Star** on [GitHub](https://github.com/lkeen553A/reroute) — ROM reports, ideas, and pull requests are always welcome!"
             echo "- **F-Droid Repo & Obtainium:** https://lkeen553a.github.io/reroute/"
             echo "- **Telegram updates & ROM feedback:** https://t.me/reroute_app"
             echo "- **Optional support (DonationAlerts & direct crypto):** https://lkeen553a.github.io/reroute/#support"
@@ -93,11 +142,18 @@ jobs:
           VER="${TAG#v}"
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release edit "$TAG" --title "Reroute ${TAG}" --notes-file dist/RELEASE_NOTES.md --latest
-            gh release upload "$TAG" "dist/Reroute_v${VER}_release.apk" "dist/Reroute_Lite_v${VER}_release.apk" --clobber
+            gh release upload "$TAG" \
+              "dist/Reroute_v${VER}_release.apk" \
+              "dist/Reroute_Lite_v${VER}_release.apk" \
+              "dist/update-full.json" \
+              "dist/update-lite.json" \
+              --clobber
           else
             gh release create "$TAG" \
               "dist/Reroute_v${VER}_release.apk" \
               "dist/Reroute_Lite_v${VER}_release.apk" \
+              "dist/update-full.json" \
+              "dist/update-lite.json" \
               --title "Reroute ${TAG}" \
               --notes-file dist/RELEASE_NOTES.md \
               --latest

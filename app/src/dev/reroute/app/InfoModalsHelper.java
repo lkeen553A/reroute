@@ -426,12 +426,37 @@ public final class InfoModalsHelper {
             card.addView(noteRow(activity, dp, notes[i], icons[i % icons.length], palettes[i % palettes.length]));
         }
 
+        TextView btnStar = new TextView(activity);
+        btnStar.setText("★ Star on GitHub · Help Reroute grow  ↗");
+        btnStar.setGravity(Gravity.CENTER);
+        btnStar.setSingleLine(true);
+        btnStar.setTextSize(13f);
+        btnStar.setTypeface(AppTypography.semiBold(activity));
+        btnStar.setTextColor(0xFFFDE68A);
+        btnStar.setPadding(dpInt(dp, 12), dpInt(dp, 11), dpInt(dp, 12), dpInt(dp, 11));
+        GradientDrawable starBg = new GradientDrawable();
+        starBg.setCornerRadius(dpInt(dp, 14));
+        starBg.setColor(0xFF1F1C14);
+        starBg.setStroke(Math.max(1, dpInt(dp, 1)), 0x66FBBF24);
+        btnStar.setBackground(starBg);
+        btnStar.setClickable(true);
+        EliteUiComponents.attachPressPhysics(btnStar, 0.96f);
+        btnStar.setOnClickListener(v -> {
+            HapticEngine.playClick(activity, v);
+            AuthorSupport.openGitHubRepo(activity);
+        });
+        LinearLayout.LayoutParams starLp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        starLp.topMargin = dpInt(dp, 10);
+        btnStar.setLayoutParams(starLp);
+        card.addView(btnStar);
+
         LinearLayout communityRow = new LinearLayout(activity);
         communityRow.setOrientation(LinearLayout.HORIZONTAL);
         communityRow.setGravity(Gravity.CENTER_VERTICAL);
         LinearLayout.LayoutParams crLp = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-        crLp.topMargin = dpInt(dp, 10);
+        crLp.topMargin = dpInt(dp, 8);
         crLp.bottomMargin = dpInt(dp, 4);
         communityRow.setLayoutParams(crLp);
 
@@ -457,7 +482,7 @@ public final class InfoModalsHelper {
         communityRow.addView(btnTg, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1.15f));
 
         TextView btnSupport = new TextView(activity);
-        btnSupport.setText("Support (optional)");
+        btnSupport.setText("Donate / Crypto");
         btnSupport.setGravity(Gravity.CENTER);
         btnSupport.setSingleLine(true);
         btnSupport.setTextSize(12.5f);

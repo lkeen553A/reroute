@@ -37,8 +37,8 @@ public final class UpdateNotificationHelper {
     private static final String KEY_LAST_POPUP_CODE = "last_popup_code";
 
     private static final long RENOTIFY_INTERVAL_MS = 2L * 60L * 60L * 1000L;
-    private static final long ALARM_INTERVAL_MS = 4L * 60L * 60L * 1000L;
-    private static final long JOB_INTERVAL_MS = 4L * 60L * 60L * 1000L;
+    private static final long ALARM_INTERVAL_MS = 12L * 60L * 60L * 1000L;
+    private static final long JOB_INTERVAL_MS = 12L * 60L * 60L * 1000L;
 
     private UpdateNotificationHelper() {
     }

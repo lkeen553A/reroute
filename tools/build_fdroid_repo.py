@@ -525,10 +525,12 @@ def render_landing_html(fp_upper: str, fp_colon: str, apks: list[dict]) -> str:
         <span class="badge">100% Voluntary · No Paywalls</span>
         <span class="badge">MIT Open Source</span>
       </div>
-      <h3>Support Development</h3>
-      <p>Reroute is free with zero ads and zero telemetry. If it helps you daily on OriginOS or ColorOS and you want to support ongoing development, you can use DonationAlerts or any direct crypto address below:</p>
+      <h3>Support &amp; Help Grow Reroute</h3>
+      <p>Reroute is free with zero ads and zero telemetry. Leaving a <strong>★ Star on GitHub</strong>, sharing ROM feedback/PRs, or optionally supporting ongoing development via DonationAlerts or direct crypto directly helps keep the project moving forward:</p>
       <div class="actions" style="margin-bottom: 14px;">
-        <a class="btn btn-primary" href="{DONATE_URL}" target="_blank" rel="noopener">Support via DonationAlerts</a>
+        <a class="btn btn-primary" href="{GITHUB_URL}" target="_blank" rel="noopener">★ Star on GitHub</a>
+        <a class="btn btn-ghost" href="{DONATE_URL}" target="_blank" rel="noopener">Support via DonationAlerts</a>
+        <a class="btn btn-ghost" href="{TELEGRAM_URL}" target="_blank" rel="noopener">Telegram @reroute_app</a>
       </div>
 
       <div class="field-label">Bitcoin (BTC — Native SegWit)</div>

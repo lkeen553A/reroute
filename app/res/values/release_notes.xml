@@ -2,8 +2,8 @@
 <resources>
     <integer name="current_release_items">3</integer>
     <string-array name="release_notes">
-        <item>Thank you for using Reroute! Almost 200 downloads already — I am genuinely glad it is helping on your OriginOS and ColorOS phones. If Reroute saves you time, a quick Star on GitHub really helps other people and open-source directories discover it: https://github.com/lkeen553A/reroute</item>
-        <item>1-tap Shizuku default installer lock. Reroute Installer registers itself as your default APK, XAPK, APKS, and APKM handler via Shizuku (with automatic OriginOS priority=1 detection and 1-tap restore to stock), plus Android 14–17 low-target-SDK bypass.</item>
-        <item>Always free, zero telemetry. Everything stays open-source (MIT) with no ads or paywalls. Join @reroute_app on Telegram for questions and ROM feedback — and if you ever want to support development, DonationAlerts and crypto addresses are in Support Reroute.</item>
+        <item>Faster, rate-limit-free updates. Standalone builds now check a tiny public GitHub Releases manifest once per 24h (with automatic API fallback), avoiding mobile-network 60 req/hr limits and cutting background traffic — still 100% zero telemetry.</item>
+        <item>Thank you for 270+ downloads — help Reroute grow. A quick ★ Star on GitHub takes 2 seconds and helps more OriginOS and ColorOS users (and open-source catalogs) find Reroute. ROM feedback, bug reports, and pull requests are always welcome on GitHub or @reroute_app.</item>
+        <item>Free forever &amp; voluntary support. Zero ads, zero paywalls, MIT open source. If Reroute saves you time and you would like to back ongoing development, DonationAlerts and direct crypto addresses (BTC, USDT TRC20, TON, EVM, SOL) are in Support Reroute.</item>
     </string-array>
 </resources>

@@ -249,7 +249,8 @@ final class StudioNewsSheet {
         boolean badges = story.action == StudioNews.Action.badges;
         boolean gestures = story.action == StudioNews.Action.gestures;
         boolean support = story.action == StudioNews.Action.support;
-        int accent = badges ? 0xfffbbf24 : gestures ? 0xff5eead4 : support ? 0xfff472b6 : ACCENT;
+        boolean github = story.action == StudioNews.Action.github;
+        int accent = badges ? 0xfffbbf24 : gestures ? 0xff5eead4 : support ? 0xfff472b6 : github ? 0xfffbbf24 : ACCENT;
         int icon = badges ? ICON_BELL_BOOST : gestures ? ICON_DOUBLE_PRESS
                 : support ? ICON_HEART
                 : story.action == StudioNews.Action.guide ? ICON_BOOK_GUIDE : ICON_PROMPT_SPARK;
@@ -307,8 +308,9 @@ final class StudioNewsSheet {
             case gestures: return "Open gestures  →";
             case badges: return "Customize badges  →";
             case guide: return "Open the guide  →";
+            case github: return "★ Star Reroute on GitHub  ↗";
             case telegram: return "Join @reroute_app on Telegram  ↗";
-            case support: return "Optional support (DonationAlerts)  ↗";
+            case support: return "Support development (DonationAlerts & Crypto)  ↗";
             default: return "";
         }
     }

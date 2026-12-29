@@ -6429,9 +6429,9 @@ public class InfoActivity extends Activity {
         // Permanent Community & Voluntary Support Footer shown on every OTA update
         TextView tvOtaCommunity = new TextView(this);
         tvOtaCommunity.setText(
-                "• Thank you for installing and using Reroute! Seeing nearly 200 downloads already honestly means a lot — I'm really glad it's helping make OriginOS and ColorOS feel right at home. If you've been enjoying it, a quick star on GitHub takes 2 seconds and helps other people (and open-source catalogs) find the project: https://github.com/lkeen553A/reroute\n\n"
-                + "• Questions, ROM feedback & release updates on our English Telegram channel: https://t.me/reroute_app\n\n"
-                + "• 100% Free & Independent Open-Source Project: Reroute is still an early-stage independent MIT project with zero telemetry, no ads, and no paywalls — every feature stays free for everyone. If it saves you time on your phone and you'd like to help support ongoing development, voluntary donations via DonationAlerts are always warmly appreciated (never required): https://www.donationalerts.com/r/reroute_app\n\n"
+                "★ Help Reroute grow (270+ downloads already — thank you!): If Reroute saves you time on OriginOS or ColorOS, leaving a ★ Star on GitHub takes 2 seconds and hugely helps other users and open-source directories discover it: https://github.com/lkeen553A/reroute\n\n"
+                + "• Help improve Reroute: ROM compatibility reports, feature ideas, translations, and pull requests are always welcome on GitHub Issues or Telegram: https://t.me/reroute_app\n\n"
+                + "• Optional Support (100% Free & MIT Open Source): Reroute has zero telemetry, zero ads, and zero paywalls — every feature stays free forever. If you'd like to back ongoing development, voluntary donations via DonationAlerts are warmly appreciated: https://www.donationalerts.com/r/reroute_app\n\n"
                 + "• Direct crypto (BTC, USDT TRC20, TON, ETH/BSC, SOL): https://lkeen553a.github.io/reroute/#support"
         );
         tvOtaCommunity.setTextSize(12f);
@@ -7646,6 +7646,9 @@ public class InfoActivity extends Activity {
             case guide:
                 startActivityForResult(new Intent(this, FullGuideActivity.class), FullGuideActivity.REQUEST_GUIDE);
                 break;
+            case github:
+                AuthorSupport.openGitHubRepo(this);
+                break;
             case telegram:
                 AuthorSupport.openTelegramChannel(this);
                 break;
@@ -7659,7 +7662,8 @@ public class InfoActivity extends Activity {
     private static String cleanOtaMarkdown(String raw) {
         if (raw == null) return "";
         String s = raw.replace("\r\n", "\n");
-        int dlIdx = s.indexOf("### Downloads");
+        int dlIdx = s.indexOf("## Downloads");
+        if (dlIdx < 0) dlIdx = s.indexOf("### Downloads");
         if (dlIdx > 0) s = s.substring(0, dlIdx).trim();
         s = s.replaceAll("(?m)^#{1,4}\\s*", "");
         s = s.replace("**", "").replace("`", "");

@@ -1,12 +1,12 @@
 {
-  "revision": 2026122801,
+  "revision": 2026123001,
   "items": [
     {
-      "date": "2026-12-28",
+      "date": "2026-12-30",
       "action": "github",
       "en": [
-        "Thank you for ~200 downloads! (And a small favor)",
-        "Honestly happy to see so many people installing and using Reroute on OriginOS and ColorOS. If it has been helpful on your phone, leaving a Star on GitHub takes two seconds and makes a huge difference for discoverability and getting listed in open-source directories: github.com/lkeen553A/reroute"
+        "v1.0.7: Faster updates & help Reroute grow",
+        "270+ downloads already — thank you! v1.0.7 switches standalone update checks to a lightweight rate-limit-free GitHub Releases manifest (once per 24h, zero telemetry) and fixes Notes loading. Reroute stays 100% free and MIT open source: a quick ★ Star on GitHub helps more OriginOS/ColorOS users find it, ROM reports & PRs are welcome on GitHub or @reroute_app, and voluntary DonationAlerts/crypto support is in Support Reroute."
       ]
     },
     {
