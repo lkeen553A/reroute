@@ -1,5 +1,9 @@
 ![Reroute Banner](fastlane/metadata/android/en-US/images/featureGraphic.png)
 
+<p align="center">
+  <strong>English</strong> · <a href="README_RU.md">Русский</a> · <a href="README_ZH.md">简体中文</a>
+</p>
+
 # Reroute
 
 **No-root hardware button remapper, AI assistant bridge, push notification unlocker, and utility suite for Chinese-ROM Android phones (OriginOS & ColorOS).**
@@ -17,7 +21,7 @@
 > **Install & Auto-Updates:**
 > - **Official F-Droid Repository (F-Droid / Droid-ify / Neo Store):** Open [lkeen553A.github.io/reroute](https://lkeen553A.github.io/reroute/) (1-tap add & QR code) or add `https://lkeen553A.github.io/reroute/fdroid/repo?fingerprint=B1787D166BA0336E9F8AEE727ABFBFAA60C0D399AC0AF4A86B314BD495B9D509`
 > - **Obtainium (1-Tap):** [Add Reroute to Obtainium](https://apps.obtainium.imranr.dev/redirect?r=obtainium%3A%2F%2Fapp%2F%7B%22id%22%3A%22dev.reroute.app%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Flkeen553A%2Freroute%22%2C%22author%22%3A%22lkeen553A%22%2C%22name%22%3A%22Reroute%22%7D)
-> - **Direct Signed APKs:** Grab **Lite (`695 KB`, universal, 0/65 VirusTotal clean)** or **Full (`13.4 MB`, arm64 w/ ONNX AI)** from [GitHub Releases](https://github.com/lkeen553A/reroute/releases/latest)
+> - **Direct Signed APKs:** Grab **Lite (`~703 KB`, universal, 0/65 VirusTotal clean)** or **Full (`13.4 MB`, arm64 w/ ONNX AI)** from [GitHub Releases](https://github.com/lkeen553A/reroute/releases/latest)
 > - **Video Walkthrough (YouTube):** [Full 47s Demo (OriginOS & ColorOS)](https://youtu.be/WvKw7zb1R9I) · [Short: Power → Gemini](https://youtube.com/shorts/6UlZGGrBtgg) · [Short: Push Fix & Installer](https://youtube.com/shorts/NRVV_QhZZv8) · [Short: 5 Day-1 CN-ROM Fixes](https://youtube.com/shorts/tLrDKexFx5k) · [Short: Circle to Search](https://youtube.com/shorts/cxkwH4roEmM)
 > - **Telegram Release Channel (English):** [@reroute_app](https://t.me/reroute_app)
 
@@ -124,7 +128,7 @@ Both APKs share the same `dev.reroute.app` package ID and RSA-4096 signing certi
 
 | Build | Size | ABI | What's Included | VirusTotal |
 | --- | --- | --- | --- | --- |
-| **Reroute Lite** | **687 KB** | Universal | Power/gesture remapping, Circle to Search, Push & Background Unlocker, Live Icon Badges, Private DNS, A-GPS, Safe Debloater, Charging Monitor, Glossary, Reroute Installer, Style Studio (no ONNX native libs) | [0/65 Clean](https://www.virustotal.com/gui/file/2fb20abe88624f9692d366e401e770f8aa2d8443099465574f073ba68c4c9b7f/detection) |
+| **Reroute Lite** | **~703 KB** | Universal | Power/gesture remapping, Circle to Search, Push & Background Unlocker, Live Icon Badges, Private DNS, A-GPS, Safe Debloater, Charging Monitor, Glossary, Reroute Installer, Style Studio (no ONNX native libs) | [0/65 Clean](https://www.virustotal.com/gui/file/2fb20abe88624f9692d366e401e770f8aa2d8443099465574f073ba68c4c9b7f/detection) |
 | **Reroute Full** | **13.4 MB** | `arm64-v8a` | Everything in Lite **+** embedded ONNX Runtime for Offline Custom Wake Word (`Silero VAD` + `openWakeWord`) and Offline AI Photo Studio (`LaMa` eraser, `SlimSAM`, `YOLOX`, 3× upscaler) | [67/68 Clean](https://www.virustotal.com/gui/file/2b6c5869bff5377509b5df8ae2ac4759a6966466ef278b2a3521c1f981958577) |
 
 ---
