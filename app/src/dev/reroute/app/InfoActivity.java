@@ -1376,6 +1376,19 @@ public class InfoActivity extends Activity {
                     }
                 }
         ));
+        actionsSheet.addView(createSheetNavRow(
+                EliteUiComponents.ICON_SPEAKER,
+                "Multi-Audio (Simultaneous Sound)",
+                "Play music & apps together without pausing (Shizuku / ADB)",
+                true,
+                new View.OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
+                        HapticEngine.playClick(InfoActivity.this, v);
+                        startActivity(new Intent(InfoActivity.this, MultiAudioActivity.class));
+                    }
+                }
+        ));
         actionsSheet.addView(createSheetNavRow(EliteUiComponents.ICON_VOICE_WAVE,
                 "Tools", "Super Pocket · APK · Mic · Offline Photo", true,
                 v -> startActivity(new Intent(this, DeviceToolsActivity.class))));
@@ -1548,6 +1561,12 @@ public class InfoActivity extends Activity {
                 "Push & Permissions (Anti-Sleep)", "Notifications, background & network for any apps", true, v -> {
                     HapticEngine.playClick(this, v);
                     startActivity(new Intent(this, PushPermissionsActivity.class));
+                }));
+        actions.addView(ModernShellRenderer.createChromaticSheetNavRow(this, dp,
+                EliteUiComponents.ICON_SPEAKER, EliteUiComponents.PAL_CYAN,
+                "Multi-Audio (Simultaneous Sound)", "Play music & apps together without pausing (Shizuku / ADB)", true, v -> {
+                    HapticEngine.playClick(this, v);
+                    startActivity(new Intent(this, MultiAudioActivity.class));
                 }));
         actions.addView(ModernShellRenderer.createChromaticSheetNavRow(this, dp,
                 EliteUiComponents.ICON_VOICE_WAVE, EliteUiComponents.PAL_SAPPHIRE,
@@ -6429,10 +6448,10 @@ public class InfoActivity extends Activity {
         // Permanent Community & Voluntary Support Footer shown on every OTA update
         TextView tvOtaCommunity = new TextView(this);
         tvOtaCommunity.setText(
-                "★ Help Reroute grow (270+ downloads already — thank you!): If Reroute saves you time on OriginOS or ColorOS, leaving a ★ Star on GitHub takes 2 seconds and hugely helps other users and open-source directories discover it: https://github.com/lkeen553A/reroute\n\n"
-                + "• Help improve Reroute: ROM compatibility reports, feature ideas, translations, and pull requests are always welcome on GitHub Issues or Telegram: https://t.me/reroute_app\n\n"
-                + "• Optional Support (100% Free & MIT Open Source): Reroute has zero telemetry, zero ads, and zero paywalls — every feature stays free forever. If you'd like to back ongoing development, voluntary donations via DonationAlerts are warmly appreciated: https://www.donationalerts.com/r/reroute_app\n\n"
-                + "• Direct crypto (BTC, USDT TRC20, TON, ETH/BSC, SOL): https://lkeen553a.github.io/reroute/#support"
+                "✨ Happy New Year 2026! Wishing everyone a great year ahead — thank you for 330+ downloads across OriginOS and ColorOS! If Reroute helps on your phone, a quick ★ Star on GitHub takes 2 seconds and helps more people discover the project: https://github.com/lkeen553A/reroute\n\n"
+                + "• 100% Free Forever & Honest Support Note: Reroute stays completely free (MIT open source, zero telemetry, zero ads, zero paywalls). Building and maintaining it takes a lot of time and resources, and my ChatGPT subscription is about to run out — if Reroute saves you time and you'd like to chip in toward renewing it, I would be genuinely grateful (100% optional, never required): https://www.donationalerts.com/r/reroute_app\n\n"
+                + "• Direct crypto (BTC, USDT TRC20, TON, ETH/BSC, SOL): https://lkeen553a.github.io/reroute/#support\n\n"
+                + "• Questions, ROM feedback & updates on Telegram: https://t.me/reroute_app"
         );
         tvOtaCommunity.setTextSize(12f);
         tvOtaCommunity.setLineSpacing(dpInt(2), 1f);

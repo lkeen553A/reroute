@@ -288,6 +288,7 @@ public class GeminiPowerService extends AccessibilityService implements EngineHo
     public static final int ACTION_VOLUME_PANEL = 20;
     public static final int ACTION_VOLUME_UP = 21;
     public static final int ACTION_VOLUME_DOWN = 22;
+    public static final int ACTION_DEFAULT_ASSISTANT = 23;
     private volatile int lastHoldAction = -1;
     public static final String PREF_POWER_APP = "pref_double_power_app";
     static final String PREF_HOLD_APP = "pref_hold_power_app";
@@ -315,7 +316,8 @@ public class GeminiPowerService extends AccessibilityService implements EngineHo
             "Gemini Live",
             "Volume panel",
             "Volume up",
-            "Volume down"
+            "Volume down",
+            "System assistant (MUSE / AI)"
     };
 
     private static volatile boolean masterEnabledCache = true;
@@ -1339,6 +1341,7 @@ public class GeminiPowerService extends AccessibilityService implements EngineHo
             case ACTION_CHATGPT:
             case ACTION_PERPLEXITY:
             case ACTION_ALICE:
+            case ACTION_DEFAULT_ASSISTANT:
                 return powerAction;
             default:
                 return ACTION_GEMINI;
@@ -1348,6 +1351,7 @@ public class GeminiPowerService extends AccessibilityService implements EngineHo
     // Widget and quick settings shortcuts remain independent of Live.
     static int wakeWordAction(int hold, int wake) {
         if (wake != 0) return wake;
+        if (hold == ACTION_OPEN_APP) return ACTION_OPEN_APP;
         return hold == ACTION_GEMINI_LIVE ? ACTION_GEMINI_LIVE : voiceShortcutAction(hold);
     }
 
@@ -1444,9 +1448,14 @@ public class GeminiPowerService extends AccessibilityService implements EngineHo
         if (action == ACTION_GEMINI_LIVE && !GeminiLive.selected(context, source)) return;
         if (action == ACTION_OPEN_APP || action == ACTION_GOOGLE_VOICE || action == ACTION_GEMINI_LIVE
                 || action == ACTION_GEMINI_MIC || action == ACTION_GOOGLE_PANEL) {
-            if (!PowerUnlockActivity.allowed(action, source)
-                    || PowerUnlockActivity.deferIfLocked(context, action, source)) return;
-            if ("power_hold".equals(source) || action == ACTION_GEMINI_LIVE) {
+            boolean isFollowSource = PowerUnlockActivity.isHoldOrWakeSource(source);
+            android.content.ComponentName holdAppTarget = (action == ACTION_OPEN_APP && isFollowSource)
+                    ? PowerAppPicker.selected(context, true) : null;
+            boolean activeVisHold = holdAppTarget != null
+                    && VoiceAssistInvoker.isActiveCustomAssistantPackage(context, holdAppTarget.getPackageName());
+            if (!activeVisHold && (!PowerUnlockActivity.allowed(action, source)
+                    || PowerUnlockActivity.deferIfLocked(context, action, source))) return;
+            if (isFollowSource || action == ACTION_GEMINI_LIVE) {
                 GeminiPowerService svc = instance;
                 if (svc == null || !svc.isMasterEnabled()
                         || ("power_hold".equals(source) && svc.getPowerHoldAction() != action)
@@ -1492,7 +1501,20 @@ public class GeminiPowerService extends AccessibilityService implements EngineHo
                     }
                     break;
                 }
-                android.content.ComponentName target = PowerAppPicker.launch(context, "power_hold".equals(source), mic);
+                if (action == ACTION_OPEN_APP && !mic && PowerUnlockActivity.isHoldOrWakeSource(source)) {
+                    android.content.ComponentName visTarget = PowerAppPicker.selected(context, true);
+                    if (visTarget != null && VoiceAssistInvoker.isActiveCustomAssistantPackage(context, visTarget.getPackageName())) {
+                        boolean locked = active != null && active.isKeyguardLockedNow();
+                        performHaptic(context);
+                        if (active != null) active.boostAccessibilityProfileTemporarily(6_000L);
+                        if (VoiceAssistInvoker.invokeActiveDefaultAssistantVoice(context, locked)) {
+                            break;
+                        }
+                        if (PowerUnlockActivity.deferIfLocked(context, action, source)) break;
+                    }
+                }
+                android.content.ComponentName target = PowerAppPicker.launch(
+                        context, PowerUnlockActivity.isHoldOrWakeSource(source), mic);
                 if (mic && svc != null && instance == svc) {
                     svc.boostAccessibilityProfileTemporarily(6_000L);
                     svc.voiceSession.appMic.start(target);
@@ -1617,6 +1639,35 @@ public class GeminiPowerService extends AccessibilityService implements EngineHo
                         "Claude AI is not installed"
                 );
                 break;
+            case ACTION_DEFAULT_ASSISTANT: {
+                performHaptic(context);
+                boolean locked = active != null && active.isKeyguardLockedNow();
+                if (active != null) active.boostAccessibilityProfileTemporarily(6_000L);
+                if (!VoiceAssistInvoker.invokeActiveDefaultAssistantVoice(context, locked)) {
+                    String activePkg = VoiceAssistInvoker.getActiveCustomAssistantPackage(context);
+                    if (activePkg != null) {
+                        ScreenCaptureShareHelper.launchExternalAssistantApp(
+                                context,
+                                new String[]{activePkg},
+                                null,
+                                null,
+                                "Select a default assistant in Android Settings"
+                        );
+                    } else {
+                        new Handler(Looper.getMainLooper()).post(new Runnable() {
+                            @Override
+                            public void run() {
+                                L10n.makeToast(
+                                        context.getApplicationContext(),
+                                        "Select MUSE or another default assistant in Android Settings",
+                                        android.widget.Toast.LENGTH_LONG
+                                ).show();
+                            }
+                        });
+                    }
+                }
+                break;
+            }
             case ACTION_CTS:
             default:
                 triggerCircleToSearchUnified(context, source);
@@ -1782,23 +1833,45 @@ public class GeminiPowerService extends AccessibilityService implements EngineHo
         if (instance == this && !waitingForFirstUnlock) refreshAccessibilityProfileInternal();
     }
 
+    void onHomeLoopWrapState(boolean active) {
+        if (instance != this || waitingForFirstUnlock) return;
+        if (active) {
+            badgeRevealAfterMs = SystemClock.uptimeMillis() + 700L;
+            if (homeBadgeOverlay != null) homeBadgeOverlay.hideVisualTemporarily();
+        } else {
+            badgeRevealAfterMs = 0L;
+            if (onLauncherForBadges && screenInteractiveCache && IconBadgeEngine.isEnabled(this)) {
+                scheduleHomeBadgeSync(50L);
+            }
+        }
+    }
+
     private void stopHomeLoop() {
         HomeLoopController old = homeLoop;
         homeLoop = null;
         if (old != null) old.close();
     }
 
+    private void pauseHomeLoop() {
+        if (homeLoop != null) homeLoop.pauseKeepingCache();
+    }
+
     private void syncHomeLoop() {
-        if (instance != this || waitingForFirstUnlock || !masterEnabledCache || foregroundAppBlacklisted
-                || !screenInteractiveCache || pocketVisible || !isPrefEnabled(this, HomeLoopController.ENABLED, false)
+        if (instance != this || waitingForFirstUnlock || !masterEnabledCache
+                || !isPrefEnabled(this, HomeLoopController.ENABLED, false)
                 || !RomProfile.isOriginOs(this)) {
             stopHomeLoop();
             return;
         }
+        if (foregroundAppBlacklisted || !screenInteractiveCache || pocketVisible || isKeyguardLockedNow()) {
+            pauseHomeLoop();
+            return;
+        }
         boolean keep = isPrefEnabled(this, HomeLoopController.KEEP_FEED, false);
-        if (homeLoop == null || homeLoop.keepsFeed() != keep) {
+        boolean smooth = isPrefEnabled(this, HomeLoopController.SMOOTH, true);
+        if (homeLoop == null || homeLoop.keepsFeed() != keep || homeLoop.isSmoothWrap() != smooth) {
             stopHomeLoop();
-            homeLoop = new HomeLoopController(this, keep);
+            homeLoop = new HomeLoopController(this, keep, smooth);
         }
         homeLoop.refresh();
     }
@@ -2332,6 +2405,10 @@ public class GeminiPowerService extends AccessibilityService implements EngineHo
             }
             if (loopScroll) {
                 info.flags |= AccessibilityServiceInfo.FLAG_REPORT_VIEW_IDS;
+                if (RomProfile.isOriginOs(this)) {
+                    // OriginOS prunes workspace ExploreCellLayout containers in ECO_IDLE without this flag.
+                    info.flags |= AccessibilityServiceInfo.FLAG_INCLUDE_NOT_IMPORTANT_VIEWS;
+                }
                 info.notificationTimeout = 0L;
             }
             if (wantBadgeScroll) {
@@ -2668,7 +2745,7 @@ public class GeminiPowerService extends AccessibilityService implements EngineHo
                     handler.removeCallbacks(guardProfileCheck);
                     handler.removeCallbacks(wakeEventsExpireRunnable);
                     if (pocket != null) pocket.screenOff();
-                    stopHomeLoop();
+                    pauseHomeLoop();
                     stopEdgeVolume();
                     a11yBoostUntilMs = 0L;
                     handler.removeCallbacks(a11yBoostExpireRunnable);

@@ -68,6 +68,8 @@ public final class DeviceToolsActivity extends ToolPage {
         });
 
         section("Microphone & Audio");
+        action("Multi-Audio (Simultaneous Sound)", () -> startActivity(new Intent(this, MultiAudioActivity.class)));
+        note("Play audio from multiple apps simultaneously (music + camera, Telegram, games, or navigation without pausing) via Shizuku or ADB.");
         action("Microphone & Audio menu", this::showMicMenu);
         note("Live microphone level test, gain (-12 to +18 dB), hardware noise suppression, and quick audio settings.");
         if (!BuildFlavor.IS_LITE) {

@@ -1,12 +1,20 @@
 {
-  "revision": 2026123001,
+  "revision": 2026123101,
   "items": [
+    {
+      "date": "2026-12-31",
+      "action": "support",
+      "en": [
+        "Happy New Year 2026! v1.0.8: 120 Hz Loop, Multi-Audio & MUSE",
+        "Wishing you a wonderful, smooth 2026! v1.0.8 brings 120 Hz live finger-following Infinite Home Screens, native AudioService Multi-Audio (music + camera/games/Telegram together via Shizuku/ADB), and MUSE / custom default AI assistant support (thanks @xylbea!). Reroute stays 100% free forever, but development takes real resources and my ChatGPT subscription is running out — if Reroute helps you, chipping in via DonationAlerts/crypto or leaving a ★ Star on GitHub would mean a lot!"
+      ]
+    },
     {
       "date": "2026-12-30",
       "action": "github",
       "en": [
         "v1.0.7: Faster updates & help Reroute grow",
-        "270+ downloads already — thank you! v1.0.7 switches standalone update checks to a lightweight rate-limit-free GitHub Releases manifest (once per 24h, zero telemetry) and fixes Notes loading. Reroute stays 100% free and MIT open source: a quick ★ Star on GitHub helps more OriginOS/ColorOS users find it, ROM reports & PRs are welcome on GitHub or @reroute_app, and voluntary DonationAlerts/crypto support is in Support Reroute."
+        "Rate-limit-free 24h GitHub Releases manifest checks (still 100% zero telemetry) and Notes fixes. A quick ★ Star on GitHub takes 2 seconds and helps more OriginOS/ColorOS users find Reroute: github.com/lkeen553A/reroute"
       ]
     },
     {
@@ -14,7 +22,7 @@
       "action": "telegram",
       "en": [
         "v1.0.5: 1-tap Shizuku default installer + OriginOS handling",
-        "Reroute Installer now locks itself as your default APK/XAPK/APKS/APKM installer in 1 tap via Shizuku on standard ROMs, locks XAPK/APKS/APKM bundles on OriginOS priority=1 ROMs, bypasses low-target-SDK blocks via Shizuku, and opens the file picker straight to Downloads. Feedback & updates: @reroute_app."
+        "Reroute Installer locks itself as your default APK/XAPK/APKS/APKM handler in 1 tap via Shizuku on standard ROMs, locks XAPK/APKS/APKM bundles on OriginOS priority=1 ROMs, bypasses low-target-SDK blocks via Shizuku, and opens Downloads directly. Feedback: @reroute_app."
       ]
     },
     {
@@ -22,7 +30,7 @@
       "action": "support",
       "en": [
         "Optional crypto & DonationAlerts support",
-        "Reroute stays 100% free (MIT, no ads, no telemetry). Support Reroute now includes 1-tap copy addresses for BTC, USDT TRC20, TON, ETH/BSC, and Solana alongside DonationAlerts (heart icon in the header or System tab)."
+        "Reroute stays 100% free (MIT, no ads, no telemetry). Support Reroute includes 1-tap copy addresses for BTC, USDT TRC20, TON, ETH/BSC, and Solana alongside DonationAlerts (heart icon in the header or System tab)."
       ]
     },
     {

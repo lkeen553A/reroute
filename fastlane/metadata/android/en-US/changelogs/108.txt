@@ -1,0 +1,9 @@
+✨ Happy New Year 2026! Wishing everyone using Reroute on OriginOS and ColorOS an awesome, smooth, and bug-free 2026 — thank you for 330+ downloads already!
+
+What's new in v1.0.8:
+- 120 Hz Smooth Infinite Home Screens (OriginOS): live finger-following wrap overlay that keeps the live dock and status bar intact, eliminates rubber-band bounce-back, preserves snapshot cache across screen-off/idle, and adds a quick OriginOS HiBoard settings shortcut.
+- Native Multi-Audio (Simultaneous App Sound): toggle Android AudioService Multi-Audio Focus instantaneously via Shizuku (or export ADB commands) so music keeps playing alongside Camera video recording, Telegram voice notes, games, and navigation on Android 11–17 (survives reboot), plus verified per-app AppOps for Android 11–14.
+- MUSE & Custom System AI Assistants: new "System assistant (MUSE / AI)" action lets power-button hold, Hi Jovi, and custom wake word launch MUSE (`com.facebook.aura`) or any active Android default VoiceInteractionService overlay — including from the lock screen (inspired by community contributor @xylbea).
+
+💛 100% Free Forever & Honest Support Note:
+Reroute stays completely free, MIT open source, with zero ads and zero telemetry. Building and testing these features takes a lot of time and resources, and my ChatGPT subscription is about to expire — if Reroute makes your phone better and you would like to chip in toward renewing it (via DonationAlerts or crypto), or simply leave a ★ Star on GitHub, I would be genuinely grateful!

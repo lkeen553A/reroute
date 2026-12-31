@@ -44,9 +44,10 @@
 ## Features
 
 ### Hardware Button & Gesture Remapping
-- **0.5 s Power Button Hold:** Intercepts the stock Chinese assistant (Jovi / BlueLM / Breeno) and launches **Google Gemini**, **Gemini with Microphone**, **Gemini Live**, **ChatGPT Voice**, **Perplexity**, **Claude**, or any installed app — with millisecond timing presets if your ROM flashes a brief overlay.
+- **0.5 s Power Button Hold:** Intercepts the stock Chinese assistant (Jovi / BlueLM / Breeno) and launches **Google Gemini**, **Gemini with Microphone**, **Gemini Live**, **ChatGPT Voice**, **Perplexity**, **Claude**, **MUSE / active default Android AI assistant** (even from lock screen), or any installed app — with millisecond timing presets if your ROM flashes a brief overlay.
 - **Double-Hold Power:** Opens the standard Android power / restart menu without losing your remapped single hold.
 - **Double-Press Power:** Remaps the OEM Wallet shortcut to **Circle to Search / Screen Search**, **Screen Translate**, **Flashlight**, **Screenshot**, **Split Screen**, or any app.
+- **120 Hz Smooth Infinite Home Screens (OriginOS):** Seamless live finger-following wrap between the last and first Home screen (keeps live dock and status bar intact, zero rubber-band bounce).
 - **Extra Triggers:** Back-tap (accelerometer detector with live calibration), Bottom Navigation Bar hold (automatically hides behind keyboards and fullscreen video/games), Side Edge Volume slider/shortcut, Volume-key combos, Quick Settings tiles, and a Home Screen widget.
 
 ### Offline Custom Wake Word
@@ -63,6 +64,7 @@
 - Tracks home-screen page swipes, respects folders and dock rows, and optionally mutes noisy stock SMS badges.
 
 ### OriginOS / ColorOS System Utilities
+- **Native Multi-Audio (Simultaneous Sound):** Enable Android `AudioService` Multi-Audio Focus in 1 tap via Shizuku (or ADB) so music keeps playing alongside Camera video recording, Telegram voice notes, games, and navigation on Android 11–17 (plus per-app AppOps for Android 11–14).
 - **Anti-Brick Safe Debloater:** Disable unused CN preloads with built-in browser/keyboard/launcher safeguards and one-tap rollback.
 - **Private DNS (DoT) & Quick Settings Tile:** One-tap presets for Cloudflare (`1.1.1.1`), Quad9, AdGuard, Google DNS, or custom hostnames.
 - **A-GPS & GNSS Monitor:** Configure SUPL/NTP servers and inspect live satellite lock status.
@@ -169,7 +171,7 @@ Reroute Full (with optional ARM64 ONNX Runtime) and Lite also build directly wit
 
 ## Optional Support
 
-Reroute is completely free, MIT open-source, and has zero ads, paywalls, or telemetry. If it saves you time and you would like to support ongoing development (always 100% optional):
+Reroute is completely free, MIT open-source, and has zero ads, paywalls, or telemetry. Happy New Year 2026! Building and maintaining it takes a lot of time and resources — and my ChatGPT subscription is running out. If Reroute saves you time on your phone and you'd like to chip in toward renewing it (or leave a ★ Star on GitHub), I would be genuinely grateful (always 100% optional):
 
 - **Card / DonationAlerts:** [donationalerts.com/r/reroute_app](https://www.donationalerts.com/r/reroute_app)
 - **Crypto (Direct — 1-tap copy on [project page](https://lkeen553a.github.io/reroute/#support)):**

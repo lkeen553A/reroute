@@ -1,9 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <integer name="current_release_items">3</integer>
+    <integer name="current_release_items">4</integer>
     <string-array name="release_notes">
-        <item>Faster, rate-limit-free updates. Standalone builds now check a tiny public GitHub Releases manifest once per 24h (with automatic API fallback), avoiding mobile-network 60 req/hr limits and cutting background traffic — still 100% zero telemetry.</item>
-        <item>Thank you for 270+ downloads — help Reroute grow. A quick ★ Star on GitHub takes 2 seconds and helps more OriginOS and ColorOS users (and open-source catalogs) find Reroute. ROM feedback, bug reports, and pull requests are always welcome on GitHub or @reroute_app.</item>
-        <item>Free forever &amp; voluntary support. Zero ads, zero paywalls, MIT open source. If Reroute saves you time and you would like to back ongoing development, DonationAlerts and direct crypto addresses (BTC, USDT TRC20, TON, EVM, SOL) are in Support Reroute.</item>
+        <item>120 Hz Smooth Infinite Home Screens. Upgraded OriginOS desktop looping with a live finger-following 120 Hz transition (dock &amp; status bar stay live), zero rubber-band bounce, sleep/idle snapshot cache preservation, and a quick OriginOS HiBoard settings link.</item>
+        <item>Native Multi-Audio (Simultaneous Sound). New Android AudioService Multi-Audio manager via Shizuku or ADB — keep music playing alongside Camera video recording, Telegram voice notes, games, and navigation on Android 11–17 (survives reboot), plus per-app AppOps for Android 11–14.</item>
+        <item>MUSE &amp; Custom System AI Assistants. Power-button hold, Hi Jovi, and custom wake word now launch MUSE (com.facebook.aura) or any active Android default VoiceInteractionService overlay — even from the lock screen (inspired by community contributor xylbea).</item>
+        <item>Happy New Year 2026 &amp; Support Note. Wishing you an awesome 2026! Reroute stays 100% free (MIT, zero telemetry), but development takes a lot of resources and my ChatGPT subscription is running out — if the app helps you and you would like to chip in toward renewing it (DonationAlerts or crypto), I would be genuinely grateful!</item>
     </string-array>
 </resources>

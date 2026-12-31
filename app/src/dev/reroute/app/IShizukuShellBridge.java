@@ -23,6 +23,9 @@ public interface IShizukuShellBridge extends IInterface {
     String installSet(ParcelFileDescriptor[] files) throws RemoteException;
     String setDefaultInstaller(String packageName, String activityClass, boolean enable) throws RemoteException;
 
+    int getMultiAudioFocus() throws RemoteException;
+    int setMultiAudioFocus(boolean enabled) throws RemoteException;
+
     void destroy() throws RemoteException;
 
     abstract class Stub extends Binder implements IShizukuShellBridge {
@@ -30,6 +33,8 @@ public interface IShizukuShellBridge extends IInterface {
         static final int TRANSACTION_installApk = FIRST_CALL_TRANSACTION + 1;
         static final int TRANSACTION_installSet = FIRST_CALL_TRANSACTION + 2;
         static final int TRANSACTION_setDefaultInstaller = FIRST_CALL_TRANSACTION + 3;
+        static final int TRANSACTION_getMultiAudioFocus = FIRST_CALL_TRANSACTION + 4;
+        static final int TRANSACTION_setMultiAudioFocus = FIRST_CALL_TRANSACTION + 5;
         static final int TRANSACTION_destroy = ShizukuApiConstants.USER_SERVICE_TRANSACTION_destroy;
 
         public Stub() {
@@ -74,6 +79,25 @@ public interface IShizukuShellBridge extends IInterface {
                 String result = setDefaultInstaller(pkg, cls, enable);
                 reply.writeNoException();
                 reply.writeString(result);
+                return true;
+            }
+            if (code == TRANSACTION_getMultiAudioFocus) {
+                data.enforceInterface(DESCRIPTOR);
+                int state = getMultiAudioFocus();
+                if (reply != null) {
+                    reply.writeNoException();
+                    reply.writeInt(state);
+                }
+                return true;
+            }
+            if (code == TRANSACTION_setMultiAudioFocus) {
+                data.enforceInterface(DESCRIPTOR);
+                boolean en = data.readInt() != 0;
+                int state = setMultiAudioFocus(en);
+                if (reply != null) {
+                    reply.writeNoException();
+                    reply.writeInt(state);
+                }
                 return true;
             }
             if (code == TRANSACTION_installSet) {
@@ -191,6 +215,35 @@ public interface IShizukuShellBridge extends IInterface {
                         throw new RemoteException("Shizuku service restart required");
                     reply.readException();
                     return reply.readString();
+                } finally {
+                    request.recycle();
+                    reply.recycle();
+                }
+            }
+
+            @Override public int getMultiAudioFocus() throws RemoteException {
+                Parcel request = Parcel.obtain(), reply = Parcel.obtain();
+                try {
+                    request.writeInterfaceToken(DESCRIPTOR);
+                    if (!remote.transact(TRANSACTION_getMultiAudioFocus, request, reply, 0))
+                        throw new RemoteException("Shizuku service restart required");
+                    reply.readException();
+                    return reply.readInt();
+                } finally {
+                    request.recycle();
+                    reply.recycle();
+                }
+            }
+
+            @Override public int setMultiAudioFocus(boolean enabled) throws RemoteException {
+                Parcel request = Parcel.obtain(), reply = Parcel.obtain();
+                try {
+                    request.writeInterfaceToken(DESCRIPTOR);
+                    request.writeInt(enabled ? 1 : 0);
+                    if (!remote.transact(TRANSACTION_setMultiAudioFocus, request, reply, 0))
+                        throw new RemoteException("Shizuku service restart required");
+                    reply.readException();
+                    return reply.readInt();
                 } finally {
                     request.recycle();
                     reply.recycle();

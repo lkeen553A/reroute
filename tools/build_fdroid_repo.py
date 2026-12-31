@@ -525,8 +525,8 @@ def render_landing_html(fp_upper: str, fp_colon: str, apks: list[dict]) -> str:
         <span class="badge">100% Voluntary · No Paywalls</span>
         <span class="badge">MIT Open Source</span>
       </div>
-      <h3>Support &amp; Help Grow Reroute</h3>
-      <p>Reroute is free with zero ads and zero telemetry. Leaving a <strong>★ Star on GitHub</strong>, sharing ROM feedback/PRs, or optionally supporting ongoing development via DonationAlerts or direct crypto directly helps keep the project moving forward:</p>
+      <h3>Support &amp; Help Grow Reroute (Happy New Year 2026!)</h3>
+      <p>Reroute is 100% free with zero ads and zero telemetry. Building and maintaining it takes a lot of time and resources — and my ChatGPT subscription is running out. Leaving a <strong>★ Star on GitHub</strong> or chipping in via DonationAlerts or direct crypto would be genuinely appreciated (always 100% optional):</p>
       <div class="actions" style="margin-bottom: 14px;">
         <a class="btn btn-primary" href="{GITHUB_URL}" target="_blank" rel="noopener">★ Star on GitHub</a>
         <a class="btn btn-ghost" href="{DONATE_URL}" target="_blank" rel="noopener">Support via DonationAlerts</a>

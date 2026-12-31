@@ -1,10 +1,12 @@
 package dev.reroute.app;
 
 import android.app.Activity;
+import android.content.Intent;
 import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.Rect;
 import android.graphics.RectF;
+import android.provider.Settings;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.LinearLayout;
@@ -34,6 +36,7 @@ final class HomeLoopSection {
         summary.setPadding(0, Math.round(3*d), 0, 0);
         boolean enabled = GeminiPowerService.isPrefEnabled(host, HomeLoopController.ENABLED, false);
         boolean keep = GeminiPowerService.isPrefEnabled(host, HomeLoopController.KEEP_FEED, false);
+        boolean smooth = GeminiPowerService.isPrefEnabled(host, HomeLoopController.SMOOTH, true);
         EliteUiComponents.PrecisionSwitchView toggle = new EliteUiComponents.PrecisionSwitchView(host, enabled);
         toggle.setContentDescription(title);
         row.addView(toggle);
@@ -50,14 +53,40 @@ final class HomeLoopSection {
         EliteUiComponents.SegmentedChoiceView choice = new EliteUiComponents.SegmentedChoiceView(
                 host, new String[]{L10n.tr("Go to last"), L10n.tr("vivo feed")}, keep ? 1 : 0);
         panel.addView(choice, -1, Math.round(40*d));
+        text(panel, L10n.tr("Transition animation")).setPadding(0, Math.round(12*d), 0, Math.round(8*d));
+        EliteUiComponents.SegmentedChoiceView styleChoice = new EliteUiComponents.SegmentedChoiceView(
+                host, new String[]{L10n.tr("Smooth (120 Hz)"), L10n.tr("System")}, smooth ? 0 : 1);
+        panel.addView(styleChoice, -1, Math.round(40*d));
         TextView hint = text(panel, "");
         hint.setPadding(0, Math.round(10*d), 0, 0);
         bind(keep, preview, summary, hint);
-        text(panel, L10n.tr("The launcher animation depends on your OriginOS version and system settings.")).setPadding(0, Math.round(8*d), 0, 0);
+        text(panel, L10n.tr("Smooth mode slides edge pages directly with your finger at 120 Hz (dock and status bar stay live). For instant swipes from the first page, turn off vivo Feed in OriginOS Home screen settings.")).setPadding(0, Math.round(8*d), 0, 0);
+        boolean hiboardOn = false;
+        try {
+            hiboardOn = Settings.System.getInt(host.getContentResolver(), "hiboard_enabled", 0) == 1;
+        } catch (Throwable ignored) {}
+        if (hiboardOn) {
+            TextView openHomeSettings = text(panel, L10n.tr("Open Vivo Home screen settings →"));
+            openHomeSettings.setTextColor(EliteUiComponents.COL_CYAN_ICE);
+            openHomeSettings.setTypeface(AppTypography.medium());
+            openHomeSettings.setPadding(0, Math.round(10*d), 0, Math.round(4*d));
+            openHomeSettings.setOnClickListener(v -> {
+                try {
+                    host.startActivity(new Intent("com.bbk.launcher2.action.LAUNCHER_OTHER_SETTINGS_ACTIVITY"));
+                } catch (Throwable ignored) {
+                    L10n.makeToast(host, "Open Home screen settings from your launcher", Toast.LENGTH_SHORT).show();
+                }
+            });
+        }
         choice.setOnChoiceSelectedListener(index -> {
             boolean preserve = index == 1;
             GeminiPowerService.setPrefEnabled(host, HomeLoopController.KEEP_FEED, preserve);
             bind(preserve, preview, summary, hint);
+            GeminiPowerService.refreshHomeLoop();
+        });
+        styleChoice.setOnChoiceSelectedListener(index -> {
+            boolean smoothOn = index == 0;
+            GeminiPowerService.setPrefEnabled(host, HomeLoopController.SMOOTH, smoothOn);
             GeminiPowerService.refreshHomeLoop();
         });
         toggle.setOnToggleListener(on -> {

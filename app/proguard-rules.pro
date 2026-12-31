@@ -164,6 +164,8 @@
 -dontwarn android.content.pm.IPackageManager
 -dontwarn android.os.IInterface
 -dontwarn android.view.IWindowManager
+-dontwarn android.media.IAudioService
+-dontwarn android.media.IAudioService$Stub
 
 # Keep isolated OEM interception drivers & Declarative Profiles
 -keep class dev.reroute.app.drivers.** { *; }

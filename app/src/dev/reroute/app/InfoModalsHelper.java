@@ -32,6 +32,7 @@ public final class InfoModalsHelper {
             case GeminiPowerService.ACTION_FLASHLIGHT: return "Flashlight";
             case GeminiPowerService.ACTION_SCREENSHOT: return "Screenshot";
             case GeminiPowerService.ACTION_SPLIT_SCREEN: return "Split screen";
+            case GeminiPowerService.ACTION_DEFAULT_ASSISTANT: return "MUSE / System AI";
             default: return GeminiPowerService.getTriggerActionLabel(action);
         }
     }
@@ -193,6 +194,7 @@ public final class InfoModalsHelper {
             final boolean live = idx == GeminiPowerService.ACTION_GEMINI_LIVE;
             final boolean volumePanel = idx == GeminiPowerService.ACTION_VOLUME_PANEL;
             final boolean voiceCommand = idx == GeminiPowerService.ACTION_GOOGLE_VOICE;
+            final boolean defaultAssist = idx == GeminiPowerService.ACTION_DEFAULT_ASSISTANT;
             final boolean chat = power && idx == GeminiPowerService.ACTION_CHATGPT;
             final boolean appVoice = chat && pos != idx;
             boolean selected = oldPanel ? panel : idx == current && (!chat || appVoice == inApp);
@@ -223,7 +225,8 @@ public final class InfoModalsHelper {
             tvOpt.setTypeface(selected ? AppTypography.semiBold(activity) : AppTypography.medium(activity));
             tvOpt.setTextColor(selected ? EliteUiComponents.COL_INK : EliteUiComponents.COL_PLATINUM);
             tvOpt.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
-            if (chat || appMic || panel || live || volumePanel || voiceCommand || (power && (idx == GeminiPowerService.ACTION_GEMINI
+            if (chat || appMic || panel || live || volumePanel || voiceCommand || defaultAssist
+                    || (power && (idx == GeminiPowerService.ACTION_GEMINI
                     || idx == GeminiPowerService.ACTION_OPEN_APP))) {
                 LinearLayout caption = new LinearLayout(activity);
                 caption.setOrientation(LinearLayout.VERTICAL);
@@ -233,10 +236,11 @@ public final class InfoModalsHelper {
                 detail.setText(panel ? L10n.tr("Google panel over the current screen. Uses the system assistant key with Shizuku. Requires unlock.")
                         : volumePanel ? L10n.tr("Show the system slider without changing the volume.")
                         : live ? L10n.tr("Talk over the current app. Unlock your phone to start.")
+                        : defaultAssist ? L10n.tr("Active Android default assistant (MUSE, Perplexity, DeepSeek, etc.) — works from lock screen too.")
                         : appMic ? L10n.tr("Select an app by icon. For Gemini Pro, voice input starts inside the chat.")
                         : voiceCommand ? L10n.tr("Try this if the Gemini panel never appears. Google may open voice search. Requires unlock.")
                         : idx == GeminiPowerService.ACTION_OPEN_APP
-                        ? L10n.tr("Launch Gemini or another app as if tapping its icon. Requires unlock.")
+                        ? L10n.tr("Launch Gemini or another app. If your chosen assistant (e.g. MUSE) is Android's default, opens as an overlay.")
                         : chat ? (appVoice ? "In-app conversation with background support"
                         : "Quick conversation and overlays on screen") : "Calls, timers, and other commands");
                 detail.setTextSize(12.5f);
@@ -300,11 +304,19 @@ public final class InfoModalsHelper {
             }
         }
         if (power && (current == GeminiPowerService.ACTION_CHATGPT
+                || current == GeminiPowerService.ACTION_DEFAULT_ASSISTANT
                 || ChatGptPowerSession.isChatGptService(activity))) {
             TextView lockVoice = new TextView(activity);
-            lockVoice.setText(ChatGptLockedVoice.isChatGptSelectedForAssistKey(activity)
-                    ? "Without unlock · ChatGPT selected in Android  ›"
-                    : "Without unlock · select ChatGPT in Android  ›");
+            if (current == GeminiPowerService.ACTION_DEFAULT_ASSISTANT) {
+                String activePkg = VoiceAssistInvoker.getActiveCustomAssistantPackage(activity);
+                lockVoice.setText(activePkg != null
+                        ? "Android default assistant: " + activePkg + "  ›"
+                        : "Choose MUSE or another default assistant in Android  ›");
+            } else {
+                lockVoice.setText(ChatGptLockedVoice.isChatGptSelectedForAssistKey(activity)
+                        ? "Without unlock · ChatGPT selected in Android  ›"
+                        : "Without unlock · select ChatGPT in Android  ›");
+            }
             lockVoice.setTextSize(13.5f);
             lockVoice.setTypeface(AppTypography.medium(activity));
             lockVoice.setTextColor(EliteUiComponents.COL_CYAN_ICE);
@@ -406,25 +418,88 @@ public final class InfoModalsHelper {
         card.setBackground(new EliteUiComponents.MachinedGlassDrawable(
                 dp, 24f,
                 EliteUiComponents.COL_SOLID_SURFACE_TOP, EliteUiComponents.COL_SOLID_SURFACE_BOT,
-                0x4834D399, 0x22FFFFFF, 0x18FFFFFF
+                0x55F5C469, 0x24FFFFFF, 0x18FFFFFF
         ));
         EliteUiComponents.TiltLightController.registerView(card);
+
+        // Festive Happy New Year 2026 Banner Card
+        LinearLayout nyBanner = new LinearLayout(activity);
+        nyBanner.setOrientation(LinearLayout.VERTICAL);
+        nyBanner.setPadding(dpInt(dp, 15), dpInt(dp, 13), dpInt(dp, 15), dpInt(dp, 13));
+        GradientDrawable nyBg = new GradientDrawable(
+                GradientDrawable.Orientation.TL_BR,
+                new int[]{0xFF1A2A24, 0xFF141C26, 0xFF231D15}
+        );
+        nyBg.setCornerRadius(dpInt(dp, 16));
+        nyBg.setStroke(Math.max(1, dpInt(dp, 1)), 0x66F5C469);
+        nyBanner.setBackground(nyBg);
+        TextView nyKicker = new TextView(activity);
+        nyKicker.setText("✨  HAPPY NEW YEAR 2026  ✨");
+        nyKicker.setTextSize(11f);
+        nyKicker.setLetterSpacing(0.08f);
+        nyKicker.setTypeface(AppTypography.bold(activity));
+        nyKicker.setTextColor(0xFFFDE68A);
+        nyBanner.addView(nyKicker);
+        TextView nyHeadline = new TextView(activity);
+        nyHeadline.setText("Wishing you a joyful, smooth & bug-free 2026!");
+        nyHeadline.setTextSize(15.5f);
+        nyHeadline.setTypeface(AppTypography.semiBold(activity));
+        nyHeadline.setTextColor(EliteUiComponents.COL_INK);
+        nyHeadline.setPadding(0, dpInt(dp, 4), 0, dpInt(dp, 4));
+        nyBanner.addView(nyHeadline);
+        TextView nySub = new TextView(activity);
+        nySub.setText("Thank you for 330+ downloads across OriginOS & ColorOS. Here is our New Year feature drop — 100% free & MIT open source forever.");
+        nySub.setTextSize(12.5f);
+        nySub.setLineSpacing(dpInt(dp, 2), 1f);
+        nySub.setTextColor(0xFFCBD9DF);
+        nyBanner.addView(nySub);
+        LinearLayout.LayoutParams nyLp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        nyLp.bottomMargin = dpInt(dp, 12);
+        card.addView(nyBanner, nyLp);
 
         TextView tvTitle = new TextView(activity);
         tvTitle.setText((BuildFlavor.IS_LITE ? "Reroute Lite v" : "Reroute v")
                 + AppUpdateManager.getShortCurrentVersion(activity));
         AppTypography.applyModalTitle(tvTitle);
-        tvTitle.setPadding(0, 0, 0, dpInt(dp, 12));
+        tvTitle.setPadding(0, 0, 0, dpInt(dp, 10));
         card.addView(tvTitle);
 
         // Show the same current release as the OTA prompt.
         String[] notes = activity.getResources().getStringArray(R.array.release_notes);
-        int[] icons = {EliteUiComponents.ICON_PROMPT_SPARK, EliteUiComponents.ICON_DOWNLOAD_UPDATE, EliteUiComponents.ICON_HEART, EliteUiComponents.ICON_DOUBLE_PRESS};
-        int[][] palettes = {EliteUiComponents.PAL_EMERALD, EliteUiComponents.PAL_SAPPHIRE, EliteUiComponents.PAL_ROSE, EliteUiComponents.PAL_AMBER};
+        int[] icons = {EliteUiComponents.ICON_HOME_LOOP, EliteUiComponents.ICON_SPEAKER, EliteUiComponents.ICON_VOICE_WAVE, EliteUiComponents.ICON_HEART};
+        int[][] palettes = {EliteUiComponents.PAL_EMERALD, EliteUiComponents.PAL_CYAN, EliteUiComponents.PAL_SAPPHIRE, EliteUiComponents.PAL_ROSE};
         int current = Math.min(notes.length, activity.getResources().getInteger(R.integer.current_release_items));
         for (int i = 0; i < current; i++) {
             card.addView(noteRow(activity, dp, notes[i], icons[i % icons.length], palettes[i % palettes.length]));
         }
+
+        // Quick launch pill for Multi-Audio
+        TextView btnTryAudio = new TextView(activity);
+        btnTryAudio.setText("Open Multi-Audio (Simultaneous Sound)  →");
+        btnTryAudio.setGravity(Gravity.CENTER);
+        btnTryAudio.setSingleLine(true);
+        btnTryAudio.setTextSize(13f);
+        btnTryAudio.setTypeface(AppTypography.semiBold(activity));
+        btnTryAudio.setTextColor(0xFFA7F3D0);
+        btnTryAudio.setPadding(dpInt(dp, 12), dpInt(dp, 11), dpInt(dp, 12), dpInt(dp, 11));
+        GradientDrawable tryBg = new GradientDrawable();
+        tryBg.setCornerRadius(dpInt(dp, 14));
+        tryBg.setColor(0xFF102420);
+        tryBg.setStroke(Math.max(1, dpInt(dp, 1)), 0x6634D399);
+        btnTryAudio.setBackground(tryBg);
+        btnTryAudio.setClickable(true);
+        EliteUiComponents.attachPressPhysics(btnTryAudio, 0.96f);
+        btnTryAudio.setOnClickListener(v -> {
+            HapticEngine.playClick(activity, v);
+            markShown.run();
+            dialog.dismiss();
+            activity.startActivity(new Intent(activity, MultiAudioActivity.class));
+        });
+        LinearLayout.LayoutParams tryLp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        tryLp.topMargin = dpInt(dp, 8);
+        card.addView(btnTryAudio, tryLp);
 
         TextView btnStar = new TextView(activity);
         btnStar.setText("★ Star on GitHub · Help Reroute grow  ↗");
@@ -516,7 +591,7 @@ public final class InfoModalsHelper {
                 .putExtra(FullGuideActivity.EXTRA_ARTICLE, "badges")));
         card.addView(help);
         TextView btnOk = new TextView(activity);
-        btnOk.setText("Close");
+        btnOk.setText("Happy New Year 2026!");
         btnOk.setGravity(Gravity.CENTER);
         btnOk.setTextSize(14f);
         btnOk.setTypeface(AppTypography.semiBold(activity));
