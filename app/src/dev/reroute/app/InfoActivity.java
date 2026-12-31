@@ -6448,7 +6448,7 @@ public class InfoActivity extends Activity {
         // Permanent Community & Voluntary Support Footer shown on every OTA update
         TextView tvOtaCommunity = new TextView(this);
         tvOtaCommunity.setText(
-                "✨ Happy New Year 2026! Wishing everyone a great year ahead — thank you for 330+ downloads across OriginOS and ColorOS! If Reroute helps on your phone, a quick ★ Star on GitHub takes 2 seconds and helps more people discover the project: https://github.com/lkeen553A/reroute\n\n"
+                "✨ Happy New Year 2027! Wishing everyone a great year ahead — thank you for 330+ downloads across OriginOS and ColorOS! If Reroute helps on your phone, a quick ★ Star on GitHub takes 2 seconds and helps more people discover the project: https://github.com/lkeen553A/reroute\n\n"
                 + "• 100% Free Forever & Honest Support Note: Reroute stays completely free (MIT open source, zero telemetry, zero ads, zero paywalls). Building and maintaining it takes a lot of time and resources, and my ChatGPT subscription is about to run out — if Reroute saves you time and you'd like to chip in toward renewing it, I would be genuinely grateful (100% optional, never required): https://www.donationalerts.com/r/reroute_app\n\n"
                 + "• Direct crypto (BTC, USDT TRC20, TON, ETH/BSC, SOL): https://lkeen553a.github.io/reroute/#support\n\n"
                 + "• Questions, ROM feedback & updates on Telegram: https://t.me/reroute_app"

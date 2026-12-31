@@ -171,7 +171,7 @@ Reroute Full (with optional ARM64 ONNX Runtime) and Lite also build directly wit
 
 ## Optional Support
 
-Reroute is completely free, MIT open-source, and has zero ads, paywalls, or telemetry. Happy New Year 2026! Building and maintaining it takes a lot of time and resources — and my ChatGPT subscription is running out. If Reroute saves you time on your phone and you'd like to chip in toward renewing it (or leave a ★ Star on GitHub), I would be genuinely grateful (always 100% optional):
+Reroute is completely free, MIT open-source, and has zero ads, paywalls, or telemetry. Happy New Year 2027! Building and maintaining it takes a lot of time and resources — and my ChatGPT subscription is running out. If Reroute saves you time on your phone and you'd like to chip in toward renewing it (or leave a ★ Star on GitHub), I would be genuinely grateful (always 100% optional):
 
 - **Card / DonationAlerts:** [donationalerts.com/r/reroute_app](https://www.donationalerts.com/r/reroute_app)
 - **Crypto (Direct — 1-tap copy on [project page](https://lkeen553a.github.io/reroute/#support)):**

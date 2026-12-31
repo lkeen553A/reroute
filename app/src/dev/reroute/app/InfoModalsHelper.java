@@ -422,7 +422,7 @@ public final class InfoModalsHelper {
         ));
         EliteUiComponents.TiltLightController.registerView(card);
 
-        // Festive Happy New Year 2026 Banner Card
+        // Festive Happy New Year 2027 Banner Card
         LinearLayout nyBanner = new LinearLayout(activity);
         nyBanner.setOrientation(LinearLayout.VERTICAL);
         nyBanner.setPadding(dpInt(dp, 15), dpInt(dp, 13), dpInt(dp, 15), dpInt(dp, 13));
@@ -434,14 +434,14 @@ public final class InfoModalsHelper {
         nyBg.setStroke(Math.max(1, dpInt(dp, 1)), 0x66F5C469);
         nyBanner.setBackground(nyBg);
         TextView nyKicker = new TextView(activity);
-        nyKicker.setText("✨  HAPPY NEW YEAR 2026  ✨");
+        nyKicker.setText("✨  HAPPY NEW YEAR 2027  ✨");
         nyKicker.setTextSize(11f);
         nyKicker.setLetterSpacing(0.08f);
         nyKicker.setTypeface(AppTypography.bold(activity));
         nyKicker.setTextColor(0xFFFDE68A);
         nyBanner.addView(nyKicker);
         TextView nyHeadline = new TextView(activity);
-        nyHeadline.setText("Wishing you a joyful, smooth & bug-free 2026!");
+        nyHeadline.setText("Wishing you a joyful, smooth & bug-free 2027!");
         nyHeadline.setTextSize(15.5f);
         nyHeadline.setTypeface(AppTypography.semiBold(activity));
         nyHeadline.setTextColor(EliteUiComponents.COL_INK);
@@ -591,7 +591,7 @@ public final class InfoModalsHelper {
                 .putExtra(FullGuideActivity.EXTRA_ARTICLE, "badges")));
         card.addView(help);
         TextView btnOk = new TextView(activity);
-        btnOk.setText("Happy New Year 2026!");
+        btnOk.setText("Happy New Year 2027!");
         btnOk.setGravity(Gravity.CENTER);
         btnOk.setTextSize(14f);
         btnOk.setTypeface(AppTypography.semiBold(activity));
